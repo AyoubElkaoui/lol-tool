@@ -573,17 +573,33 @@ function timeLeft(timer) {
   return Number.isFinite(at) && at > 0 ? left - Math.max(0, Date.now() - at) : left;
 }
 
-// Lock/ban: eerst de champ zetten, dan de actie afronden. Oudere clients doen dat in één PATCH
-// met completed: true; nieuwere negeren completed en willen POST .../complete.
+// Lock/ban: eerst de champ zetten, dan de actie afronden. Een 2xx-antwoord zegt niets: de client
+// accepteert /complete soms zonder iets te doen. Daarom na elke poging de session opnieuw lezen
+// en pas "gelukt" zeggen als de actie echt completed is. Methodes: POST .../complete (nieuwe
+// clients), dan PATCH met completed: true (oudere clients).
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function actionState(id) {
+  const s = await lcu.champSelect().catch(() => null);
+  return (s?.actions || []).flat().find((a) => a.id === id) || null;
+}
 async function completeAction(action, championId) {
   const url = `/lol-champ-select/v1/session/actions/${action.id}`;
-  if (action.championId !== championId) await lcu.patch(url, { championId });
-  try { await lcu.post(`${url}/complete`); }
-  catch { await lcu.patch(url, { championId, completed: true }); }
+  const errors = [];
+  if (action.championId !== championId) {
+    try { await lcu.patch(url, { championId }); } catch (e) { errors.push("hover: " + e.message); }
+  }
+  for (const [label, run] of [["POST complete", () => lcu.post(`${url}/complete`)], ["PATCH completed", () => lcu.patch(url, { championId, completed: true })]]) {
+    try { await run(); } catch (e) { errors.push(`${label}: ${e.message}`); continue; }
+    await sleep(300);
+    const now = await actionState(action.id);
+    if (!now || now.completed) return { ok: true, how: label };
+    errors.push(`${label}: client zei ok maar actie staat nog open`);
+  }
+  return { ok: false, errors };
 }
 
 let lockTriedAt = 0, lockDebugged = "";
-const lockDone = new Map(); // actionId -> tijd van gelukte lock; na 3 s nog open = opnieuw proberen
+const lockDone = new Map(); // actionId -> tijd van bevestigde lock/ban
 const lockFailLogged = new Set();
 // Eigen klok per beurt: wanneer zagen we deze actie (in deze fase) voor het eerst en hoeveel tijd
 // stond er toen. De timer van de client is niet altijd actueel; de kleinste van de twee telt.
@@ -603,13 +619,14 @@ async function autoLock(session, champs) {
     const key = `${a?.id}|${session.timer?.phase || ""}`;
     if (a?.isInProgress && lockDebugged !== key) { lockDebugged = key; const left = turnLeft(a, session.timer); log(`Jouw ${type}-beurt: ${Number.isFinite(left) ? Math.round(left / 1000) + "s" : "geen timer"}, fase ${session.timer?.phase || "?"}, gehoverd ${champs[a.championId]?.name || "niets"}`); }
   }
+  // PLANNING = alleen je keuze aangeven; de echte ban komt daarna in BAN_PICK. Een "complete"
+  // in PLANNING geeft wel ok terug maar bant niets (gezien op 30-11-2026).
+  if (session.timer?.phase === "PLANNING") return;
   const taken = takenIds(session);
   for (const type of ["ban", "pick"]) {
     if (!(type === "ban" ? settings.autoBan : settings.autoLock)) continue;
     const action = myAction(session, type);
     if (!action?.isInProgress) continue;
-    // Niet op de fase-naam vertrouwen: in de huidige ranked-flow staat je ban al open terwijl de
-    // client nog "PLANNING" meldt. Lukt het daar niet, dan probeert de lus het gewoon opnieuw.
     if (turnLeft(action, session.timer) > LOCK_AT_MS) continue;
     // Gehoverde champ die intussen gebanned/gepakt is kan niet meer: dan de beste vrije.
     let championId = action.championId;
@@ -618,19 +635,18 @@ async function autoLock(session, champs) {
     }
     if (!championId) { if (lockTried !== `${action.id}:none`) { lockTried = `${action.id}:none`; log(`Auto ${type}: geen champ om te ${type === "ban" ? "bannen" : "locken"} (data nog niet geladen?)`); } continue; }
     const attempt = `${action.id}:${championId}`;
-    if (attempt === lockTried && Date.now() - lockTriedAt < 1500) continue; // client weigerde: even wachten
-    if (lockDone.has(action.id) && Date.now() - lockDone.get(action.id) < 2000) continue; // al gelukt; de client werkt de session even later bij
+    if (attempt === lockTried && Date.now() - lockTriedAt < 1000) continue; // niet sneller dan 1x per seconde
+    if (lockDone.has(action.id)) continue; // bevestigd gelukt
     lockTried = attempt; lockTriedAt = Date.now();
     const name = champs[championId]?.name || championId;
-    const retry = lockDone.has(action.id);
-    try {
-      await completeAction(action, championId);
+    const r = await completeAction(action, championId);
+    if (r.ok) {
       lockDone.set(action.id, Date.now());
-      if (!retry) log(type === "ban" ? `Automatisch gebanned: ${name}` : `Automatisch gelockt: ${name}`);
-    } catch (e) {
-      // Eén keer per beurt/fase loggen; de lus blijft het elke 1,5 s proberen tot de tijd op is.
+      log(`${type === "ban" ? "Automatisch gebanned" : "Automatisch gelockt"}: ${name} (${r.how})`);
+    } else {
+      // Eén keer per beurt de details loggen; de lus blijft het elke seconde proberen tot de tijd op is.
       const k = `${action.id}|${session.timer?.phase || ""}`;
-      if (!lockFailLogged.has(k)) { lockFailLogged.add(k); log(`${type === "ban" ? "Bannen" : "Locken"} mislukt (${name}, fase ${session.timer?.phase || "?"}): ${e.message}; probeer opnieuw`); }
+      if (!lockFailLogged.has(k)) { lockFailLogged.add(k); log(`${type === "ban" ? "Bannen" : "Locken"} mislukt (${name}, fase ${session.timer?.phase || "?"}): ${r.errors.join(" | ")}; probeer opnieuw`); }
     }
   }
 }
