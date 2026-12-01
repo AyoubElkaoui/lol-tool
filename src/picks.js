@@ -112,7 +112,7 @@ function rank(rows, favorite, { oneTrick = false, comp = null, compStrict = fals
   const fav = pref ? main.find((r) => r.champ.lolaSlug === pref && !r.taken) : null;
   const top = main.find((r) => !r.taken && r.wr != null);
   // compStrict: de comp-regel beslist altijd (Ayoub: AD-team = Irelia, AP-team = Galio).
-  const margin = pref === comp?.slug && comp ? (compStrict ? Infinity : COMP_DOUBT) : DOUBT;
+  const margin = pref === comp?.slug && comp ? (compStrict || comp.strict ? Infinity : COMP_DOUBT) : DOUBT;
   if (fav && (oneTrick || !top || fav.wr == null || top.wr - fav.wr <= margin)) {
     fav.favorite = true;
     if (pref === comp?.slug) fav.compWhy = comp.why;
@@ -144,7 +144,7 @@ function compChoice(rules, enemies, laner, dmgType) {
 
 // Tegenstanders bekend: jouw pool gescoord tegen het hele bekende team; bij een bekende
 // tegenstander in jouw lane ook de 5 beste champs in die lane tegen hem.
-async function counterAdvice({ enemy, enemyIds, lane, pool, backups = [], taken, champs, patch, tier, favorite, oneTrick, compRules, compStrict, dmgType }) {
+async function counterAdvice({ enemy, enemyIds, lane, pool, backups = [], taken, champs, patch, tier, favorite, oneTrick, compRules, compStrict, laneRules, dmgType }) {
   const opts = { lane, patch, tier };
   const ids = enemyIds?.length ? enemyIds : [enemy.id];
   const poolRows = await Promise.all([...pool.map((c) => [c, false]), ...backups.map((c) => [c, true])].map(async ([c, backup]) => {
@@ -152,7 +152,11 @@ async function counterAdvice({ enemy, enemyIds, lane, pool, backups = [], taken,
     const laneRow = t.vs.find((v) => v.laner);
     return { champ: c, backup, taken: taken.has(c.id), wr: t.wr, n: t.n, vs: t.vs, laneWr: laneRow?.wr ?? null };
   }));
-  const comp = dmgType ? compChoice(compRules, ids.map((id) => champs[id]).filter(Boolean), enemy, dmgType) : null;
+  // laneCounter: tegen een vaste lijst lane-tegenstanders altijd een andere champ uit je pool
+  // (Ayoub: Irelia main, maar Galio tegen Annie/Malphite/...). Gaat voor de comp-regel.
+  const laneRule = enemy && laneRules?.find((r) => r.vs.includes(enemy.lolaSlug));
+  const comp = laneRule ? { slug: laneRule.slug, why: `${laneRule.why} (${enemy.name})`, strict: true }
+    : dmgType ? compChoice(compRules, ids.map((id) => champs[id]).filter(Boolean), enemy, dmgType) : null;
   let best = [];
   if (enemy) {
     const { list } = await lol.counters({ ...opts, slug: enemy.lolaSlug });

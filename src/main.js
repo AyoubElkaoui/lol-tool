@@ -24,8 +24,10 @@ const PROFILES = {
   // pool: je eigen champs (eerste = main). backups: pas als de pool weg is (gebanned/gepakt).
   // oneTrick: de main altijd bovenaan zolang hij vrij is. comp: champ uit je pool die beter past
   // bij hun team (Irelia tegen een AD-team). duo: met wie je speelt en in welke lane hij staat.
-  // Ayoub (sinds 27-11-2026, middag): mid, Galio sowieso; Irelia alleen als Galio weg is.
-  ayoub: { name: "Ayoub", lane: "middle", pool: ["galio", "irelia"], favorite: "galio", oneTrick: true, teamPick: true,
+  // Ayoub (sinds 2-12-2026): mid, Irelia main; Galio alleen tegen de AP-mids waar Irelia van verliest
+  // (laneCounter: staat een van deze in jouw lane, dan wordt Galio de pick) of als Irelia weg is.
+  ayoub: { name: "Ayoub", lane: "middle", pool: ["irelia", "galio"], favorite: "irelia", oneTrick: true, teamPick: true,
+    laneCounter: [{ slug: "galio", vs: ["annie", "malphite", "malzahar", "sylas", "vex", "brand", "velkoz"], why: "Irelia verliest van deze AP-mid" }],
     duo: { name: "Danny", lane: "jungle", riotName: "EversD" } },
   // Danny (sinds 27-11-2026, middag): jungle, Shaco main; Fiddlesticks en Gwen als Shaco weg is of slecht past.
   danny: { name: "Danny", lane: "jungle", pool: ["shaco", "fiddlesticks", "gwen"], favorite: "shaco", teamPick: true,
@@ -291,7 +293,7 @@ async function processCounterPicks(session, champs, patch) {
     const enemy = await laneEnemy(enemyIds, lane, champs, patch);
     const p = prof();
     const own = lane === p.lane;
-    state.picks = await picks.advice({ enemy, enemyIds: p.teamPick ? enemyIds : [], pool, backups, taken, favorite: own ? p.favorite : null, oneTrick: own && p.oneTrick && !(hovered && hovered.lolaSlug !== p.favorite && !backups.includes(hovered)), compRules: own ? p.comp : null, compStrict: own && !!p.compStrict, dmgType: an.dmgType, ...opts });
+    state.picks = await picks.advice({ enemy, enemyIds: p.teamPick ? enemyIds : [], pool, backups, taken, favorite: own ? p.favorite : null, oneTrick: own && p.oneTrick && !(hovered && hovered.lolaSlug !== p.favorite && !backups.includes(hovered)), compRules: own ? p.comp : null, laneRules: own ? p.laneCounter : null, compStrict: own && !!p.compStrict, dmgType: an.dmgType, ...opts });
     push();
   } catch (e) { lastPickKey = ""; log("Counter picks mislukt: " + e.message); }
 }
