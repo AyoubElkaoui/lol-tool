@@ -24,15 +24,15 @@ const PROFILES = {
   // pool: je eigen champs (eerste = main). backups: pas als de pool weg is (gebanned/gepakt).
   // oneTrick: de main altijd bovenaan zolang hij vrij is. comp: champ uit je pool die beter past
   // bij hun team (Irelia tegen een AD-team). duo: met wie je speelt en in welke lane hij staat.
-  // Ayoub (sinds 2-12-2026): mid, Irelia main; Galio alleen tegen de AP-mids waar Irelia van verliest
-  // (laneCounter: staat een van deze in jouw lane, dan wordt Galio de pick) of als Irelia weg is.
-  ayoub: { name: "Ayoub", lane: "middle", pool: ["irelia", "galio"], favorite: "irelia", oneTrick: true, teamPick: true,
-    laneCounter: [{ slug: "galio", vs: ["annie", "malphite", "malzahar", "sylas", "vex", "brand", "velkoz"], why: "Irelia verliest van deze AP-mid" }],
-    duo: { name: "Danny", lane: "jungle", riotName: "EversD" } },
-  // Danny (sinds 27-11-2026, middag): jungle, Shaco main; Fiddlesticks en Gwen als Shaco weg is of slecht past.
-  danny: { name: "Danny", lane: "jungle", pool: ["shaco", "fiddlesticks", "gwen"], favorite: "shaco", teamPick: true,
+  // Ayoub (sinds 3-12-2026): jungle, Wukong main; Warwick en Bel'Veth als Wukong weg is (Bronze: Irelia jungle 35%).
+  // Krijgt hij mid of top, dan Irelia (Galio als backup op mid).
+  ayoub: { name: "Ayoub", lane: "jungle", pool: ["wukong", "warwick", "belveth"], favorite: "wukong", oneTrick: true, teamPick: true,
+    pools: { middle: ["irelia", "galio"], top: ["irelia"] },
+    duo: { name: "Danny", lane: "middle", riotName: "EversD", pool: ["heimerdinger", "ziggs", "corki"] } },
+  // Danny (sinds 3-12-2026): mid, Heimerdinger main; Ziggs en Corki als Heimer weg is.
+  danny: { name: "Danny", lane: "middle", pool: ["heimerdinger", "ziggs", "corki"], favorite: "heimerdinger", teamPick: true,
     backups: [],
-    duo: { name: "Ayoub", lane: "middle", riotName: "Qyoub" } },
+    duo: { name: "Ayoub", lane: "jungle", riotName: "Qyoub", pool: ["wukong", "warwick", "belveth"] } },
 };
 
 // Profiel met de eigen aanpassingen uit de instellingen (pool/backups/duo-naam).
@@ -71,6 +71,8 @@ let settings = { profile: "ayoub", tier: "auto", autoRunes: true, autoItems: tru
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), "utf8")) }; } catch { /* defaults */ }
   // v0.1.15: oude standaard Gold+ paste niet bij jullie elo; eenmalig naar automatisch.
+  // v0.1.26: Ayoub jungle / Danny mid; oude eigen pools (Irelia mid, Shaco jungle) eenmalig weg.
+  if (settings.poolsV !== 2) { settings.pools = {}; settings.poolsV = 2; try { saveSettings(); } catch { /* later */ } }
   if (!settings.tierMigrated) { if (settings.tier === "gold_plus") settings.tier = "auto"; settings.tierMigrated = true; try { saveSettings(); } catch { /* later */ } }
 }
 function saveSettings() { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); }
@@ -235,7 +237,9 @@ async function processBans(session, champs, patch) {
   const poolCounters = [];
   for (const slug of banPool) poolCounters.push({ slug, list: await countersFor(slug, lane, patch) });
   const own = [...pool, ...backupsFor(lane)];
-  state.bans = { lane, ...an.banAdvice({ poolCounters, lane, taken: new Set([...taken, ...own.map((sl) => Object.values(champs).find((c) => c.lolaSlug === sl)?.id).filter(Boolean)]), champs, enemyHovers: hovers }), pool: own };
+  // Nooit de champs van je duo bannen.
+  const noBan = [...own, ...(p.duo?.pool || [])];
+  state.bans = { lane, ...an.banAdvice({ poolCounters, lane, taken: new Set([...taken, ...noBan.map((sl) => Object.values(champs).find((c) => c.lolaSlug === sl)?.id).filter(Boolean)]), champs, enemyHovers: hovers }), pool: own };
   state.lane = lane;
   push();
 }
