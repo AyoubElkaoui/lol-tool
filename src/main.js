@@ -28,9 +28,9 @@ const PROFILES = {
   // (laneCounter: staat een van deze in jouw lane, dan wordt Galio de pick) of als Irelia weg is.
   ayoub: { name: "Ayoub", lane: "middle", pool: ["irelia", "galio"], favorite: "irelia", oneTrick: true, teamPick: true,
     laneCounter: [{ slug: "galio", vs: ["annie", "malphite", "malzahar", "sylas", "vex", "brand", "velkoz"], why: "Irelia verliest van deze AP-mid" }],
-    duo: { name: "Danny", lane: "jungle", riotName: "EversD", pool: ["nunu", "taliyah", "amumu"] } },
-  // Danny (sinds 4-12-2026): jungle, Nunu main; Taliyah en Amumu als Nunu weg is of slecht past.
-  danny: { name: "Danny", lane: "jungle", pool: ["nunu", "taliyah", "amumu"], favorite: "nunu", teamPick: true,
+    duo: { name: "Danny", lane: "jungle", riotName: "EversD", pool: ["wukong", "lillia", "warwick"] } },
+  // Danny (sinds 5-12-2026): jungle, Wukong main; Lillia en Warwick als Wukong weg is (Bronze 51-52%).
+  danny: { name: "Danny", lane: "jungle", pool: ["wukong", "lillia", "warwick"], favorite: "wukong", teamPick: true,
     backups: [],
     duo: { name: "Ayoub", lane: "middle", riotName: "Qyoub", pool: ["irelia", "galio"] } },
 };
@@ -72,7 +72,7 @@ function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), "utf8")) }; } catch { /* defaults */ }
   // v0.1.15: oude standaard Gold+ paste niet bij jullie elo; eenmalig naar automatisch.
   // v0.1.27: Ayoub mid / Danny jungle (Nunu); oude eigen pools eenmalig weg.
-  if (settings.poolsV !== 3) { settings.pools = {}; settings.poolsV = 3; try { saveSettings(); } catch { /* later */ } }
+  if (settings.poolsV !== 4) { settings.pools = {}; settings.poolsV = 4; try { saveSettings(); } catch { /* later */ } }
   if (!settings.tierMigrated) { if (settings.tier === "gold_plus") settings.tier = "auto"; settings.tierMigrated = true; try { saveSettings(); } catch { /* later */ } }
 }
 function saveSettings() { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); }
