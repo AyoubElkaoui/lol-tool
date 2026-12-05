@@ -2,6 +2,7 @@
 // Alles op basis van Data Dragon-tags + lolalytics counters; geen magie,
 // gewoon de regels die een goede speler ook toepast.
 
+const plans = require("./plans");
 const HEALERS = new Set(["aatrox", "drmundo", "fiddlesticks", "illaoi", "irelia", "jax", "kayn", "maokai", "mordekaiser", "nasus", "olaf", "renekton", "sett", "soraka", "swain", "sylas", "tryndamere", "vladimir", "volibear", "warwick", "yone", "yuumi", "zac", "briar", "ambessa", "garen", "darius", "nami", "sona", "senna", "kindred", "rengar", "vayne"]);
 const CC_HEAVY = new Set(["leona", "nautilus", "morgana", "lissandra", "sejuani", "amumu", "malphite", "ashe", "rell", "thresh", "blitzcrank", "alistar", "maokai", "zac", "ornn", "galio", "skarner", "veigar", "lux"]);
 const AD_OVERRIDE = new Set(["kayn", "shaco", "sett", "rengar", "nocturne", "yone", "yasuo", "masteryi", "belveth", "kalista", "senna", "pyke", "naafiri"]);
@@ -37,6 +38,7 @@ function analyseTeam(enemies, roles = {}) {
   const healers = list.filter((c) => HEALERS.has(c.lolaSlug));
   const cc = list.filter((c) => CC_HEAVY.has(c.lolaSlug) || c.tags?.includes("Tank"));
   const assassins = list.filter((c) => c.tags?.includes("Assassin") && roles[c.id] !== "support");
+  const marksmen = list.filter((c) => c.tags?.includes("Marksman"));
   const notes = [];
   if (list.length >= 3) {
     if (ad.length >= 3) notes.push(`${ad.length} AD-champions → armor (2e/3e item) loont, Steelcaps als boots.`);
@@ -47,7 +49,7 @@ function analyseTeam(enemies, roles = {}) {
     if (cc.length >= 3) notes.push("Veel CC → Mercury's Treads of Tenacity-shard overwegen.");
     if (assassins.length >= 2) notes.push("Assassins → sta niet alleen, ward diep, Zhonya's/GA eerder.");
   }
-  return { ad: ad.map((c) => c.name), ap: ap.map((c) => c.name), tanks: tanks.map((c) => c.name), healers: healers.map((c) => c.name), cc: cc.map((c) => c.name), assassins: assassins.map((c) => c.name), notes, count: list.length };
+  return { ad: ad.map((c) => c.name), ap: ap.map((c) => c.name), tanks: tanks.map((c) => c.name), healers: healers.map((c) => c.name), cc: cc.map((c) => c.name), assassins: assassins.map((c) => c.name), marksmen: marksmen.map((c) => c.name), notes, count: list.length };
 }
 
 // Boots op basis van team en jouw klasse.
@@ -162,6 +164,9 @@ function threats(team, laner) {
 // "vs dit team"-build: 1e en 2e core-item blijven, boots en de items daarna worden
 // gekozen op wat dit team gevaarlijk maakt (max. 2 counter-items, per dreiging het beste).
 function teamBuild({ me, core, situational, options, itemData, team, laner, defaultBoot, isBoot, style }) {
+  // Eigen spelplan voor deze champ (Irelia/Amumu/Nunu/Taliyah) gaat voor de algemene regels.
+  const own = team?.count >= 3 ? plans.forChamp(me?.lolaSlug, { team, laner, dmg: dmgType }) : null;
+  if (own && own.build.every((id) => itemData[id])) return own;
   const cls = myClass(me, core, itemData);
   const boots = chooseBoots({ me, team, laner, defaultBoot, cls });
   // Hoe vaker jouw champ een item koopt, hoe lager de rank: core, dan situationeel, dan u.gg-opties.

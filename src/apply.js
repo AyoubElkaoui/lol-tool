@@ -44,7 +44,7 @@ async function applyItemSets(lcu, { championId, champName, build, teamBuild, vsN
   });
   const sets = [];
   if (teamBuild?.changed) {
-    sets.push(mk(`${champName} vs dit team`, [
+    sets.push(mk(teamBuild.plan ? `${champName} ${teamBuild.plan}`.slice(0, 30) : `${champName} vs dit team`, [
       block("Start", build.starters),
       block(`Boots: ${teamBuild.bootsName || "zie team"}`, [teamBuild.boots.id]),
       block("Eerste 3 vs dit team", teamBuild.build.slice(0, 3)),
