@@ -178,7 +178,7 @@ function renderItems(s) {
     + (buildTab === "team" && hasTeam && s.teamBuild.defensive?.length ? row("Defensief als het misgaat", s.teamBuild.defensive.map((id) => item(id)).join("")) : "")
     + row(s.enemy ? `Tegen ${esc(s.enemy.name)} eerst overwegen` : "Situationeel", s.items.situational.map((id) => item(id)).join(""))
     + optRow(4, s.items.vs ? `4e item tegen ${esc(s.items.vs.name)}` : "4e item: meest gewonnen") + optRow(5, "5e item") + optRow(6, "6e item")
-    + (s.items.builds?.length ? `<div class="ilabel">Meest gespeelde volledige builds · klik om te kiezen</div>` + s.items.builds.slice(0, 5).map((b, i) => {
+    + (s.items.builds?.length ? `<div class="ilabel">Builds die het best winnen (genoeg games) · klik om te kiezen</div>` + s.items.builds.slice(0, 5).map((b, i) => {
       const on = (s.items.buildIdx ?? (s.items.style ? s.items.style.idx : s.items.vs ? -1 : 0)) === i;
       return `<div class="build choosable ${on ? "on" : ""}" data-build="${i}" title="${on ? "Gekozen build" : "Klik om deze build als item set te zetten"}">${b.items.map((id) => item(id)).join("")}<span class="stat">${b.label ? `<b>${esc(b.label)}</b> · ` : ""}${on ? "✓ gekozen · " : ""}<b>${b.wr}%</b> · ${b.picks} games</span></div>`;
     }).join("") : "");

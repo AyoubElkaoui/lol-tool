@@ -28,11 +28,11 @@ const PROFILES = {
   // (laneCounter: staat een van deze in jouw lane, dan wordt Galio de pick) of als Irelia weg is.
   ayoub: { name: "Ayoub", lane: "middle", pool: ["irelia", "galio"], favorite: "irelia", oneTrick: true, teamPick: true,
     laneCounter: [{ slug: "galio", vs: ["annie", "malphite", "malzahar", "sylas", "vex", "brand", "velkoz"], why: "Irelia verliest van deze AP-mid" }],
-    duo: { name: "Danny", lane: "jungle", riotName: "EversD", pool: ["wukong", "lillia", "warwick"] } },
-  // Danny (sinds 5-12-2026): jungle, Wukong main; Lillia en Warwick als Wukong weg is (Bronze 51-52%).
-  danny: { name: "Danny", lane: "jungle", pool: ["wukong", "lillia", "warwick"], favorite: "wukong", teamPick: true,
-    backups: [],
-    duo: { name: "Ayoub", lane: "middle", riotName: "Qyoub", pool: ["irelia", "galio"] } },
+    duo: { name: "Danny", lane: "jungle", riotName: "EversD", pool: ["kindred"] } },
+  // Danny (sinds 7-12-2026): jungle, Kindred main (one-trick); Wukong en Warwick alleen als Kindred weg is.
+  danny: { name: "Danny", lane: "jungle", pool: ["kindred"], favorite: "kindred", oneTrick: true, teamPick: true,
+    backups: ["wukong", "warwick"],
+    duo: { name: "Ayoub", lane: "middle", riotName: "QyoubK", pool: ["irelia", "galio"] } },
 };
 
 // Profiel met de eigen aanpassingen uit de instellingen (pool/backups/duo-naam).
@@ -71,8 +71,8 @@ let settings = { profile: "ayoub", tier: "auto", autoRunes: true, autoItems: tru
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), "utf8")) }; } catch { /* defaults */ }
   // v0.1.15: oude standaard Gold+ paste niet bij jullie elo; eenmalig naar automatisch.
-  // v0.1.27: Ayoub mid / Danny jungle (Nunu); oude eigen pools eenmalig weg.
-  if (settings.poolsV !== 4) { settings.pools = {}; settings.poolsV = 4; try { saveSettings(); } catch { /* later */ } }
+  // v0.1.30: Danny Kindred; oude eigen pools eenmalig weg.
+  if (settings.poolsV !== 5) { settings.pools = {}; settings.poolsV = 5; try { saveSettings(); } catch { /* later */ } }
   if (!settings.tierMigrated) { if (settings.tier === "gold_plus") settings.tier = "auto"; settings.tierMigrated = true; try { saveSettings(); } catch { /* later */ } }
 }
 function saveSettings() { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); }
@@ -123,7 +123,7 @@ const view = () => ({ ...state, settings, manualEnemyId, profiles: Object.fromEn
 function push() { if (win && !win.isDestroyed()) win.webContents.send("state", view()); }
 
 const LANE = { top: "top", jungle: "jungle", middle: "middle", bottom: "bottom", utility: "support" };
-const BOOTS = new Set([1001, 3005, 3006, 3009, 3010, 3020, 3047, 3111, 3117, 3158]);
+const BOOTS = new Set([1001, 3005, 3006, 3008, 3009, 3010, 3020, 3047, 3111, 3117, 3158, 3168, 3170, 3171, 3172, 3173, 3174, 3175]);
 const isBoot = (id) => BOOTS.has(Number(id));
 const FLASH = 4;
 
@@ -350,12 +350,12 @@ function matchupBuild(vs) {
 }
 
 // lolalytics heeft na het 3e/4e item vaak te weinig games om de build te volgen;
-// dan vullen we aan met u.gg's meest gekochte 4e, 5e en 6e item (tot 5 items + boots).
+// dan vullen we aan met u.gg's 4e, 5e en 6e item dat het best wint (genoeg games, Wilson-ondergrens).
 function fillBuild(list, options) {
   const out = [...list];
   for (const k of [4, 5, 6]) {
     if (out.filter((id) => !isBoot(id)).length >= 5) break;
-    const best = [...(options?.[k] || [])].sort((a, b) => b.games - a.games).find((o) => !out.includes(o.id) && !isBoot(o.id));
+    const best = an.rankOptions(options?.[k]).find((o) => !out.includes(o.id) && !isBoot(o.id));
     if (best) out.push(best.id);
   }
   return out;

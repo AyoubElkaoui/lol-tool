@@ -3,6 +3,7 @@
 // gewoon de regels die een goede speler ook toepast.
 
 const plans = require("./plans");
+const lol = require("./lolalytics");
 const HEALERS = new Set(["aatrox", "drmundo", "fiddlesticks", "illaoi", "irelia", "jax", "kayn", "maokai", "mordekaiser", "nasus", "olaf", "renekton", "sett", "soraka", "swain", "sylas", "tryndamere", "vladimir", "volibear", "warwick", "yone", "yuumi", "zac", "briar", "ambessa", "garen", "darius", "nami", "sona", "senna", "kindred", "rengar", "vayne"]);
 const CC_HEAVY = new Set(["leona", "nautilus", "morgana", "lissandra", "sejuani", "amumu", "malphite", "ashe", "rell", "thresh", "blitzcrank", "alistar", "maokai", "zac", "ornn", "galio", "skarner", "veigar", "lux"]);
 const AD_OVERRIDE = new Set(["kayn", "shaco", "sett", "rengar", "nocturne", "yone", "yasuo", "masteryi", "belveth", "kalista", "senna", "pyke", "naafiri"]);
@@ -131,7 +132,7 @@ function styles({ builds, itemData }) {
     const group = list.filter((b) => styleOf(b.items, itemData) === key && isAp(b.items, itemData) === stdAp
       && b.picks >= STYLE_MIN_GAMES && b.wr >= stdWr - STYLE_MAX_WR_DROP);
     const picks = group.reduce((s, b) => s + b.picks, 0);
-    const top = group[0]; // builds staan op aantal games
+    const top = group[0]; // builds staan op winrate-ondergrens
     if (!top || top.picks < 50 || picks / total < 0.02) continue;
     out[key] = { ...top, key, label: STYLE_LABEL[key], share: Math.round((picks / total) * 100) };
   }
@@ -163,14 +164,24 @@ function threats(team, laner) {
 
 // "vs dit team"-build: 1e en 2e core-item blijven, boots en de items daarna worden
 // gekozen op wat dit team gevaarlijk maakt (max. 2 counter-items, per dreiging het beste).
+// Item-opties (u.gg / vs-pagina: {id, wins|wr, games}) op wat wint: Wilson-ondergrens, en alleen
+// opties met genoeg games (≥100 en ≥3% van die stap), anders bovenaan wat een paar one-tricks bouwen.
+function rankOptions(list) {
+  const l = (list || []).map((o) => ({ ...o, wins: o.wins ?? (o.wr / 100) * o.games }));
+  const tot = l.reduce((a, o) => a + (o.games || 0), 0);
+  const ok = l.filter((o) => o.games >= Math.max(100, tot * 0.03));
+  const rest = l.filter((o) => !ok.includes(o)).sort((a, b) => b.games - a.games);
+  return [...ok.sort((a, b) => lol.wilson(b.wins, b.games) - lol.wilson(a.wins, a.games)), ...rest];
+}
+
 function teamBuild({ me, core, situational, options, itemData, team, laner, defaultBoot, isBoot, style }) {
   // Eigen spelplan voor deze champ (Irelia/Amumu/Nunu/Taliyah) gaat voor de algemene regels.
   const own = team?.count >= 3 ? plans.forChamp(me?.lolaSlug, { team, laner, dmg: dmgType }) : null;
   if (own && own.build.every((id) => itemData[id])) return own;
   const cls = myClass(me, core, itemData);
   const boots = chooseBoots({ me, team, laner, defaultBoot, cls });
-  // Hoe vaker jouw champ een item koopt, hoe lager de rank: core, dan situationeel, dan u.gg-opties.
-  const order = [...core, ...situational, ...[4, 5, 6].flatMap((k) => [...(options?.[k] || [])].sort((a, b) => b.games - a.games).map((o) => o.id))];
+  // Volgorde: core, dan situationeel, dan u.gg-opties; alles al gerangschikt op wat wint (niet op populariteit).
+  const order = [...core, ...situational, ...[4, 5, 6].flatMap((k) => rankOptions(options?.[k]).map((o) => o.id))];
   const coreNoBoots = core.filter((id) => !isBoot(id));
   // Twee items uit dezelfde uniek-groep (bv. Lord Dominik's + Mortal Reminder) kan niet.
   const clash = (id, list) => {
@@ -204,8 +215,8 @@ function teamBuild({ me, core, situational, options, itemData, team, laner, defa
   const build = [coreNoBoots[0], boots.id, coreNoBoots[1]].filter(Boolean);
   for (const p of counters) if (!build.includes(p.id) && !clash(p.id, build)) build.push(p.id);
   for (const id of coreNoBoots.slice(2)) if (!build.includes(id) && !clash(id, build) && build.length < 6) build.push(id);
-  // Aanvullen als er een plek vrij is: eerst de meest gebouwde 4e-6e items (u.gg), dan situationeel.
-  const fill = [...[4, 5, 6].flatMap((k) => [...(options?.[k] || [])].sort((a, b) => b.games - a.games).map((o) => o.id)), ...situational];
+  // Aanvullen als er een plek vrij is: eerst de best winnende 4e-6e items (u.gg), dan situationeel.
+  const fill = [...[4, 5, 6].flatMap((k) => rankOptions(options?.[k]).map((o) => o.id)), ...situational];
   for (const id of [...new Set(fill)]) if (build.length < 6 && itemData[id] && !isBoot(id) && !build.includes(id) && !clash(id, build)) build.push(id);
   // Defensief/alternatief: overige counter-items + wat de data als situationeel geeft.
   const defensive = [...new Set([...picked.slice(2).map((p) => p.id), ...situational.filter((id) => !build.includes(id))])].filter((id) => !build.includes(id) && itemData[id]).slice(0, 3);
@@ -231,4 +242,4 @@ function banAdvice({ poolCounters, lane, taken, champs, enemyHovers }) {
   return { list, hovers };
 }
 
-module.exports = { styles, styleOf, pickStyle, myClass, threats, analyseTeam, chooseBoots, teamBuild, banAdvice, dmgType, BOOTS };
+module.exports = { rankOptions, styles, styleOf, pickStyle, myClass, threats, analyseTeam, chooseBoots, teamBuild, banAdvice, dmgType, BOOTS };

@@ -14,29 +14,29 @@ const apThreat = (team, laner, dmg) => count(team, "ap") + (laner && dmg(laner) 
 const adThreat = (team, laner, dmg) => count(team, "ad") + (laner && dmg(laner) === "AD" ? 1 : 0);
 const marksmen = (team) => count(team, "marksmen");
 
+// Irelia mid, Bronze 16.23: winrate per item binnen de 3-item-builds (zelfde fase vergeleken),
+// gerangschikt op Wilson-ondergrens, niet op hoe vaak het gekocht wordt. Gecheckt 7-12-2026:
+//   Endless Hunger 60,5% (666) · Hullbreaker 56,0% (3210) · Kraken 55,2% (7577) · Terminus 59,1% (301)
+//   Death's Dance 53,6% (8494) · Guardian Angel 58,4% (238) — Wit's End 49,8% (5319), Sterak's 49,8%,
+//   Maw 47,3% en Sundered Sky (te weinig games) eruit. Boots: Gluttonous 53,7% vs Steelcaps 47,0% / Mercury's 41,6%.
 function irelia({ team, laner, dmg }) {
-  const ap = apThreat(team, laner, dmg), ad = adThreat(team, laner, dmg), tanks = count(team, "tanks");
+  const ap = apThreat(team, laner, dmg), tanks = count(team, "tanks");
   const why = {};
-  // Boots: Gluttonous Greaves wint het best (56,6% Bronze): omnivamp = healen in teamfights.
-  let boots = { id: I.gluttonous, why: "omnivamp: healen in teamfights (56,6% vs Mercury's 47,0%)" };
-  if (ap >= 4) boots = { id: I.mercs, why: `${ap} AP-dreigingen: MR + tenacity` };
-  // Item 2 = schade, gekozen op hun team.
+  const boots = { id: I.gluttonous, why: "wint het best van alle boots: 53,7% (Steelcaps 47,0%, Mercury's 41,6%)" };
+  // Item 2: Kraken, tenzij ze tanky zijn of veel AP hebben: dan Terminus (armor + MR terwijl je slaat).
   let two;
-  if (tanks >= 2) { two = I.terminus; why[two] = `${tanks} tanks (${team.tanks.join(", ")}): AS + pen, en zelf armor/MR in lange fights`; }
-  else if (ap >= 3) { two = I.wits; why[two] = `${ap} AP-dreigingen: AS + magic resist`; }
-  else { two = I.kraken; why[two] = "squishy team: Kraken maakt ze af"; }
-  // Item 3 = teamfight: elke nieuwe champ waar je naar Q't is een crit + heal.
-  why[I.sundered] = "teamfights (Bronze al vanaf ~18 min): crit + heal op elke nieuwe champ";
-  // Item 4 = overleven tegen wat jou killt.
-  const four = ap > ad ? I.maw : I.dd;
-  why[four] = ap > ad ? "AP killt jou: schild onder 30% HP" : "AD killt jou: kill = schade vervalt + heal";
-  why[I.ga] = "tweede leven in de fight die de game beslist";
-  const six = count(team, "cc") >= 3 || count(team, "assassins") >= 2 ? I.steraks : I.hunger;
-  why[six] = six === I.steraks ? "ze focussen jou met CC/burst: groot schild" : "omnivamp: hoe meer schade, hoe meer heal";
-  const build = [I.botrk, boots.id, two, I.sundered, four, I.ga, six].filter((v, i, a) => a.indexOf(v) === i).slice(0, 7);
-  const defensive = [ap >= 3 ? I.kaenic : I.jaksho, I.steraks, I.hull].filter((id) => !build.includes(id));
-  why[I.hull] = "lane verloren / moeilijke matchup: splitpushen";
-  return { plan: tanks >= 2 ? "tegen tanks" : ap >= 3 ? "tegen AP" : "tegen squishies", boots, build, defensive, why };
+  if (tanks >= 2) { two = I.terminus; why[two] = `${tanks} tanks (${team.tanks.join(", ")}): Terminus 59,1%, armor/MR + pen in lange fights`; }
+  else if (ap >= 3) { two = I.terminus; why[two] = `${ap} AP-dreigingen: Terminus geeft ook MR (59,1%); Wit's End wint maar 49,8%`; }
+  else { two = I.kraken; why[two] = "Kraken: 55,2% over 7577 games, de vaste 2e"; }
+  const other = two === I.kraken ? I.terminus : I.kraken;
+  why[other] = other === I.terminus ? "tegen tanks / veel AP in plaats van Kraken (59,1%)" : "tegen squishies in plaats van Terminus (55,2%)";
+  why[I.hunger] = "beste 3e item: 60,5% (666 games), heal op alle schade";
+  why[I.dd] = "53,6% over 8494 games: kill = schade vervalt + heal";
+  why[I.ga] = "58,4%: tweede leven in de fight die de game beslist";
+  why[I.hull] = "56,0% (3210): lane verloren / splitpushen in plaats van Death's Dance";
+  const build = [I.botrk, boots.id, two, I.hunger, I.dd, I.ga];
+  const defensive = [I.hull, other].filter((id) => !build.includes(id));
+  return { plan: tanks >= 2 ? "tegen tanks" : ap >= 3 ? "tegen AP" : "standaard (Kraken)", boots, build, defensive, why };
 }
 
 function amumu({ team }) {

@@ -54,19 +54,38 @@ const rows = (list) => (list || []).map((e) => ({ items: ids(e), picks: Number(e
   .filter((r) => r.items.length).sort((a, b) => b.picks - a.picks); // lolalytics levert ze ongesorteerd
 const wr = (r) => (r.picks ? Math.round((r.wins / r.picks) * 1000) / 10 : 0);
 
+// Rangschikken op wat WINT, niet op wat iedereen koopt: Wilson-ondergrens (95%) van de winrate,
+// dus 56% over 4000 games gaat boven 65% over 60 games. Alleen opties die genoeg gespeeld worden
+// (MIN_SHARE van die stap en MIN_STEP games), anders winnen niche-builds van een paar one-tricks.
+// Vergelijken gebeurt alleen binnen dezelfde stap (alle 3-item-builds onderling): games met meer
+// items duren langer en hebben sowieso een andere winrate.
+const MIN_STEP = 150;
+const MIN_SHARE = 0.02;
+const SNOWBALL = new Set([3041]); // Mejai's: koop je alleen als je al voor staat, winrate zegt niks
+const Z = 1.96;
+function wilson(wins, n) {
+  if (!n) return 0;
+  const p = wins / n;
+  return (100 * (p + (Z * Z) / (2 * n) - Z * Math.sqrt((p * (1 - p)) / n + (Z * Z) / (4 * n * n)))) / (1 + (Z * Z) / n);
+}
+const lb = (r) => wilson(r.wins, r.picks);
+const enough = (list) => { const tot = list.reduce((a, r) => a + r.picks, 0); return (r) => r.picks >= Math.max(MIN_STEP, tot * MIN_SHARE); };
+const clean = (r) => !r.items.some((id) => SNOWBALL.has(id));
+
 // itemSetN = de eerste N voltooide items (zonder boots), in koopvolgorde. Een build volgen we
-// stap voor stap: bij elke stap de meest gekochte voortzetting van wat er al ligt.
-// Onder MIN_STEP games stoppen we; de rest vult main.js aan met u.gg's 4e-6e item.
-const MIN_STEP = 30;
+// stap voor stap: bij elke stap de voortzetting die het best wint (met genoeg games).
+// Geen voortzetting met genoeg games? Dan stoppen we; de rest vult main.js aan met u.gg.
 function extend(path, sets, from) {
   const out = [...path];
   for (let n = from; n <= 5; n++) {
     const list = sets[n] || [];
-    const prefix = list.find((r) => r.items.length === n && out.every((id, i) => r.items[i] === id));
+    const ok = enough(list);
+    const exact = list.filter((r) => r.items.length === n && out.every((id, i) => r.items[i] === id) && ok(r) && clean(r));
     // Geen exacte volgorde? Dan dezelfde items in een andere volgorde.
-    const any = prefix || list.find((r) => r.items.length === n && out.every((id) => r.items.includes(id)));
-    if (!any || any.picks < MIN_STEP) break;
-    const next = any.items.find((id) => !out.includes(id));
+    const cand = exact.length ? exact : list.filter((r) => r.items.length === n && out.every((id) => r.items.includes(id)) && ok(r) && clean(r));
+    const best = cand.sort((a, b) => lb(b) - lb(a))[0];
+    if (!best) break;
+    const next = best.items.find((id) => !out.includes(id));
     if (next == null) break;
     out.push(next);
   }
@@ -79,26 +98,54 @@ async function itemBuild(opts, isBoot) {
   const sets = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, rows(s[`itemSet${n}`])]));
   if (!sets[1].length) throw new Error("geen item-data");
 
-  // Boots: tel per boot de games over alle boot-sets (de eerste paar items + boots).
-  const bootPicks = new Map();
-  for (let n = 2; n <= 4; n++) for (const r of rows(s[`itemBootSet${n}`])) for (const id of r.items) if (isBoot(id)) bootPicks.set(id, (bootPicks.get(id) || 0) + r.picks);
-  const boot = [...bootPicks.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  // Boots: per boot de games en wins over de boot-sets, per stap vergeleken (boots als 2e/3e/4e
+  // aankoop). Beste ondergrens over de stappen met genoeg games wint.
+  const bootStat = new Map();
+  for (let n = 2; n <= 4; n++) {
+    const per = new Map();
+    for (const r of rows(s[`itemBootSet${n}`])) for (const id of r.items) if (isBoot(id)) {
+      const x = per.get(id) || { picks: 0, wins: 0 }; x.picks += r.picks; x.wins += r.wins; per.set(id, x);
+    }
+    const tot = [...per.values()].reduce((a, x) => a + x.picks, 0);
+    for (const [id, x] of per) {
+      if (x.picks < Math.max(100, tot * 0.03)) continue;
+      const b = bootStat.get(id) || { picks: 0, wins: 0, steps: [] };
+      b.picks += x.picks; b.wins += x.wins; b.steps.push(wilson(x.wins, x.picks) - wilson([...per.values()].reduce((a, y) => a + y.wins, 0), tot));
+      bootStat.set(id, b);
+    }
+  }
+  // Score = gemiddeld hoeveel beter dan de gemiddelde boot op dezelfde stap.
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const bootList = [...bootStat.entries()].map(([id, b]) => ({ id, picks: b.picks, wr: Math.round((b.wins / b.picks) * 1000) / 10, score: avg(b.steps) })).sort((a, b) => b.score - a.score);
+  const boot = bootList[0]?.id || null;
 
-  // Builds om uit te kiezen: de populairste eerste-3-items, elk doorgetrokken naar 5 items.
-  const starts = sets[3].filter((r) => r.picks >= MIN_STEP).slice(0, 40);
-  const allBuilds = (starts.length ? starts : sets[2].slice(0, 4))
-    .map((r) => ({ items: extend(r.items, sets, r.items.length + 1), picks: r.picks, wins: r.wins, wr: wr(r) }))
+  // Builds om uit te kiezen: eerste-3-items met genoeg games, op winrate-ondergrens, doorgetrokken naar 5.
+  const ok3 = enough(sets[3]);
+  const starts = sets[3].filter((r) => ok3(r) && clean(r)).sort((a, b) => lb(b) - lb(a)).slice(0, 40);
+  const allBuilds = (starts.length ? starts : sets[2].filter(clean).sort((a, b) => lb(b) - lb(a)).slice(0, 4))
+    .map((r) => ({ items: extend(r.items, sets, r.items.length + 1), picks: r.picks, wins: r.wins, wr: wr(r), lb: Math.round(lb(r) * 10) / 10 }))
     .filter((b, i, a) => a.findIndex((x) => JSON.stringify(x.items) === JSON.stringify(b.items)) === i);
   const builds = allBuilds.slice(0, 8);
-  const main = builds[0]?.items || extend([sets[1][0].items[0]], sets, 2);
+  const main = builds[0]?.items || extend([sets[1].filter(clean)[0].items[0]], sets, 2);
   const core = [main[0], ...(boot ? [boot] : []), ...main.slice(1)];
 
-  // Situationeel: wat in volle builds vaak gekocht wordt maar niet in de core zit.
-  const freq = new Map();
-  for (const n of [4, 5]) for (const r of sets[n]) for (const id of r.items) if (!isBoot(id) && !main.includes(id)) freq.set(id, (freq.get(id) || 0) + r.picks);
-  for (const r of sets[1]) if (!main.includes(r.items[0])) freq.set(r.items[0], (freq.get(r.items[0]) || 0) + r.picks / 10); // andere eerste items
-  const situational = [...freq.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id).slice(0, 6);
-  return { starters: [], boot, core, situational, builds, allBuilds };
+  // Situationeel: items buiten de core, per stap (4 en 5 items) vergeleken met het gemiddelde van
+  // die stap (5-item-games winnen sowieso vaker), dan gemiddeld over de stappen met genoeg games.
+  const stat = new Map();
+  for (const n of [4, 5]) {
+    const per = new Map();
+    for (const r of sets[n]) for (const id of r.items) {
+      if (isBoot(id) || SNOWBALL.has(id)) continue;
+      const x = per.get(id) || { picks: 0, wins: 0 }; x.picks += r.picks; x.wins += r.wins; per.set(id, x);
+    }
+    const tot = sets[n].reduce((a, r) => a + r.picks, 0), totW = sets[n].reduce((a, r) => a + r.wins, 0);
+    for (const [id, x] of per) {
+      if (main.includes(id) || x.picks < 100) continue;
+      const st = stat.get(id) || []; st.push(wilson(x.wins, x.picks) - (100 * totW) / tot); stat.set(id, st);
+    }
+  }
+  const situational = [...stat.entries()].map(([id, a]) => [id, avg(a)]).sort((a, b) => b[1] - a[1]).map(([id]) => id).slice(0, 6);
+  return { starters: [], boot, bootList, core, situational, builds, allBuilds };
 }
 
 // Data tegen één tegenstander. De JSON-endpoint negeert vs=, maar de vs-pagina van de site
@@ -214,4 +261,4 @@ async function vsInsights(opts) {
   };
 }
 
-module.exports = { vsInsights, vsItems, vsRunePages, runePages, itemBuild, counters, resolvePatch, defaultLane };
+module.exports = { wilson, vsInsights, vsItems, vsRunePages, runePages, itemBuild, counters, resolvePatch, defaultLane };

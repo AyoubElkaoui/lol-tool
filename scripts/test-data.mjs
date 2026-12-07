@@ -6,12 +6,13 @@ const dd = require("../src/ddragon.js");
 const lol = require("../src/lolalytics.js");
 const guide = require("../src/guide.js");
 const ugg = require("../src/ugg.js");
+const an = require("../src/analysis.js");
 
 const [slug = "irelia", lane = "top", vs] = process.argv.slice(2);
-const BOOTS = new Set([1001, 3005, 3006, 3009, 3010, 3020, 3047, 3111, 3117, 3158]);
+const BOOTS = new Set([1001, 3005, 3006, 3008, 3009, 3010, 3020, 3047, 3111, 3117, 3158, 3168, 3170, 3171, 3172, 3173, 3174, 3175]);
 const patch = await dd.lolalyticsPatch();
 console.log("patch", patch, "ddragon", await dd.version());
-const opts = { patch, slug, lane, tier: "gold_plus", vs };
+const opts = { patch, slug, lane, tier: process.env.TIER || "bronze", vs };
 const runes = await lol.runePages(opts);
 for (const p of runes.pages) console.log("runes", p.label, p.wr + "%", p.n, "pri", p.pri, "sec", p.sec, "mod", p.mod, "style", await dd.perkStyle(p.pri[0]), await dd.perkStyle(p.sec[0]));
 const isBoot = (id) => BOOTS.has(Number(id));
@@ -20,9 +21,9 @@ const names = Object.fromEntries(Object.values(await dd.items()).map((i) => [i.i
 const champList = await dd.champions();
 const meChamp = Object.values(champList).find((ch) => ch.lolaSlug === slug);
 let u = null;
-try { u = await ugg.overview({ patch, championId: meChamp.id, lane, tier: "gold_plus" }); } catch (e) { console.log("u.gg niet beschikbaar:", e.message); }
+try { u = await ugg.overview({ patch, championId: meChamp.id, lane, tier: process.env.TIER || "bronze" }); } catch (e) { console.log("u.gg niet beschikbaar:", e.message); }
 // Zelfde aanvulling als main.js (fillBuild).
-const fill = (list) => { const out = [...list]; for (const k of [4, 5, 6]) { if (out.filter((id) => !isBoot(id)).length >= 5) break; const b = [...(u?.itemOptions?.[k] || [])].sort((a, c) => c.games - a.games).find((o) => !out.includes(o.id) && !isBoot(o.id)); if (b) out.push(b.id); } return out; };
+const fill = (list) => { const out = [...list]; for (const k of [4, 5, 6]) { if (out.filter((id) => !isBoot(id)).length >= 5) break; const b = an.rankOptions(u?.itemOptions?.[k]).find((o) => !out.includes(o.id) && !isBoot(o.id)); if (b) out.push(b.id); } return out; };
 items.starters = u?.starters || [];
 items.core = fill(items.core);
 items.builds = items.builds.map((b) => ({ ...b, items: fill(b.items) }));
@@ -36,8 +37,9 @@ if (vs) {
     console.log("vs   ", vs, "hoogste wr:    ", fmt(v.win));
   } catch (e) { console.log("vs items niet beschikbaar:", e.message); }
 }
-for (const b of items.builds.slice(0, 4)) console.log("build", b.picks, b.wr + "%", b.items.map((i) => names[i]).join(" -> "));
+for (const b of items.builds.slice(0, 4)) console.log("build", b.picks, b.wr + "% (ondergrens " + b.lb + ")", b.items.map((i) => names[i]).join(" -> "));
 console.log("situ ", items.situational.map((i) => names[i]));
+console.log("boots", items.bootList.map((b) => `${names[b.id]} ${b.wr}% (${b.picks}) ${b.score.toFixed(1)}`).join(" | "));
 const c = await lol.counters(opts);
 const champs = await dd.champions();
 const row = vs ? c.list.find((r) => champs[r.cid]?.lolaSlug === vs) : null;
