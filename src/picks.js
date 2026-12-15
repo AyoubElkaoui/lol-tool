@@ -10,6 +10,7 @@ const MIN_GAMES = 150;          // onder dit aantal is een matchup ruis
 const MIN_LANE_SHARE = 15;      // % van de games in jouw lane om als laner te tellen
 const CANDIDATES = 8;           // kandidaten waarvan we de eigen winrate ophalen
 const SHOW = 5;
+const HARD_MATCHUP = 46;       // main wint < 46% tegen de lane-tegenstander → counter als optie tonen
 
 const round1 = (x) => Math.round(x * 10) / 10;
 
@@ -144,7 +145,7 @@ function compChoice(rules, enemies, laner, dmgType) {
 
 // Tegenstanders bekend: jouw pool gescoord tegen het hele bekende team; bij een bekende
 // tegenstander in jouw lane ook de 5 beste champs in die lane tegen hem.
-async function counterAdvice({ enemy, enemyIds, lane, pool, backups = [], taken, champs, patch, tier, favorite, oneTrick, compRules, compStrict, laneRules, dmgType }) {
+async function counterAdvice({ hardWarn, enemy, enemyIds, lane, pool, backups = [], taken, champs, patch, tier, favorite, oneTrick, compRules, compStrict, laneRules, dmgType }) {
   const opts = { lane, patch, tier };
   const ids = enemyIds?.length ? enemyIds : [enemy.id];
   const poolRows = await Promise.all([...pool.map((c) => [c, false]), ...backups.map((c) => [c, true])].map(async ([c, backup]) => {
@@ -167,7 +168,13 @@ async function counterAdvice({ enemy, enemyIds, lane, pool, backups = [], taken,
     best = await Promise.all(candidates.map(async (r) => ({ champ: champs[r.cid], ...((await vsEnemy({ ...opts, slug: champs[r.cid].lolaSlug, enemyId: enemy.id })) || { wr: round1(100 - r.vsWr), n: r.n }) })));
     best = best.sort((a, b) => (b.wr ?? -1) - (a.wr ?? -1)).slice(0, SHOW);
   }
-  return { mode: "counter", lane, enemy: enemy || null, enemies: ids.map((id) => champs[id]).filter(Boolean), pool: rank(poolRows, favorite, { oneTrick, comp, compStrict }), best, comp };
+  // Moeilijke matchup: je main wint te weinig tegen je lane-tegenstander (genoeg games). Geen automatische
+  // switch, alleen een melding met de counters als optie.
+  const mainRow = poolRows.find((r) => r.champ.lolaSlug === favorite);
+  const laneVs = mainRow?.vs.find((v) => v.laner);
+  const hard = hardWarn && enemy && laneVs && laneVs.wr < HARD_MATCHUP && laneVs.n >= MIN_GAMES
+    ? { champ: mainRow.champ, wr: laneVs.wr, n: laneVs.n, enemy, options: best.filter((b) => b.wr != null && b.wr >= 50).slice(0, 3) } : null;
+  return { mode: "counter", lane, enemy: enemy || null, enemies: ids.map((id) => champs[id]).filter(Boolean), pool: rank(poolRows, favorite, { oneTrick, comp, compStrict }), best, comp, hard };
 }
 
 // Geen tegenstander bekend: verwachte winrate over alle matchups in de lane, gewogen

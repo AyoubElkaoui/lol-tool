@@ -24,15 +24,14 @@ const PROFILES = {
   // pool: je eigen champs (eerste = main). backups: pas als de pool weg is (gebanned/gepakt).
   // oneTrick: de main altijd bovenaan zolang hij vrij is. comp: champ uit je pool die beter past
   // bij hun team (Irelia tegen een AD-team). duo: met wie je speelt en in welke lane hij staat.
-  // Ayoub (sinds 15-12-2026): top, Irelia main. Illaoi alleen tegen de toplaners waar Irelia in Bronze
-  // het slechtst tegen doet (41-45%): Illaoi wint gemiddeld 53,7% tegen precies die lijst.
-  ayoub: { name: "Ayoub", lane: "top", pool: ["irelia", "illaoi"], favorite: "irelia", oneTrick: true, teamPick: true,
-    laneCounter: [{ slug: "illaoi", vs: ["malphite", "volibear", "sett", "jax", "nasus", "garen", "renekton"], why: "Irelia verliest deze lane (41-45% in Bronze); Illaoi wint hem" }],
+  // Ayoub (sinds 15-12-2026): alleen Irelia, top én mid. Geen automatische counter: bij een moeilijke
+  // matchup (Irelia < HARD_MATCHUP in Bronze) toont de app de beste counters als optie.
+  ayoub: { name: "Ayoub", lane: "top", pool: ["irelia"], pools: { middle: ["irelia"] }, favorite: "irelia", oneTrick: true, teamPick: true, hardWarn: true,
     duo: { name: "Danny", lane: "bottom", riotName: "EversD", pool: ["aphelios", "kalista", "vayne"] } },
   // Danny (sinds 15-12-2026): ADC, Aphelios main; Kalista en Vayne als Aphelios weg is.
   danny: { name: "Danny", lane: "bottom", pool: ["aphelios", "kalista", "vayne"], favorite: "aphelios", oneTrick: true, teamPick: true,
     backups: [],
-    duo: { name: "Ayoub", lane: "top", riotName: "QyoubK", pool: ["irelia", "illaoi"] } },
+    duo: { name: "Ayoub", lane: "top", riotName: "QyoubK", pool: ["irelia"] } },
 };
 
 // Profiel met de eigen aanpassingen uit de instellingen (pool/backups/duo-naam).
@@ -71,8 +70,8 @@ let settings = { profile: "ayoub", tier: "auto", autoRunes: true, autoItems: tru
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), "utf8")) }; } catch { /* defaults */ }
   // v0.1.15: oude standaard Gold+ paste niet bij jullie elo; eenmalig naar automatisch.
-  // v0.1.32: Ayoub top / Danny ADC; oude eigen pools eenmalig weg.
-  if (settings.poolsV !== 6) { settings.pools = {}; settings.poolsV = 6; try { saveSettings(); } catch { /* later */ } }
+  // v0.1.33: Ayoub alleen Irelia (top+mid); oude eigen pools eenmalig weg.
+  if (settings.poolsV !== 7) { settings.pools = {}; settings.poolsV = 7; try { saveSettings(); } catch { /* later */ } }
   if (!settings.tierMigrated) { if (settings.tier === "gold_plus") settings.tier = "auto"; settings.tierMigrated = true; try { saveSettings(); } catch { /* later */ } }
 }
 function saveSettings() { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); }
@@ -297,7 +296,7 @@ async function processCounterPicks(session, champs, patch) {
     const enemy = await laneEnemy(enemyIds, lane, champs, patch);
     const p = prof();
     const own = lane === p.lane;
-    state.picks = await picks.advice({ enemy, enemyIds: p.teamPick ? enemyIds : [], pool, backups, taken, favorite: own ? p.favorite : null, oneTrick: own && p.oneTrick && !(hovered && hovered.lolaSlug !== p.favorite && !backups.includes(hovered)), compRules: own ? p.comp : null, laneRules: own ? p.laneCounter : null, compStrict: own && !!p.compStrict, dmgType: an.dmgType, ...opts });
+    state.picks = await picks.advice({ enemy, enemyIds: p.teamPick ? enemyIds : [], pool, backups, taken, favorite: own ? p.favorite : null, oneTrick: own && p.oneTrick && !(hovered && hovered.lolaSlug !== p.favorite && !backups.includes(hovered)), compRules: own ? p.comp : null, laneRules: own ? p.laneCounter : null, hardWarn: own && !!p.hardWarn, compStrict: own && !!p.compStrict, dmgType: an.dmgType, ...opts });
     push();
   } catch (e) { lastPickKey = ""; log("Counter picks mislukt: " + e.message); }
 }

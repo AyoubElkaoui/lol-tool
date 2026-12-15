@@ -102,7 +102,10 @@ function renderPicks(s) {
     ? `tegen hun team (${p.enemies.length}/5)${p.enemy ? ` · ${esc(p.enemy.name)} in jouw lane telt dubbel` : ""} · ${esc(LANE_NL[p.lane] || p.lane)}`
     : `tegen ${esc(p.enemy.name)} · ${esc(LANE_NL[p.lane] || p.lane)} · jouw winrate in de matchup`;
   const best = p.enemy ? `<div><div class="ilabel">Beste in deze lane tegen ${esc(p.enemy.name)}</div><div class="picklist">${p.best.map((r) => pickRow(s, r)).join("") || "<span class='wr'>Te weinig data</span>"}</div></div>` : "";
-  el.innerHTML = `<h2>Counter picks <small>${sub}</small></h2>${enemyChooser(s)}
+  const h = p.hard;
+  const hard = h ? `<div class="hardwarn"><b>Moeilijke matchup:</b> ${esc(h.champ.name)} wint maar ${pct(h.wr)} tegen ${esc(h.enemy.name)} (${Number(h.n).toLocaleString("nl-NL")} games).
+    ${h.options.length ? `Wil je wisselen? Klik een counter:<div class="picklist">${h.options.map((r) => pickRow(s, r)).join("")}</div>` : "Geen counter met genoeg games die beter wint."}</div>` : "";
+  el.innerHTML = `<h2>Counter picks <small>${sub}</small></h2>${enemyChooser(s)}${hard}
     <div class="pickcols"><div><div class="ilabel">Jouw pool</div><div class="picklist">${pool}</div></div>${best}</div>`;
 }
 
