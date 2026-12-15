@@ -153,7 +153,7 @@ async function counterAdvice({ enemy, enemyIds, lane, pool, backups = [], taken,
     return { champ: c, backup, taken: taken.has(c.id), wr: t.wr, n: t.n, vs: t.vs, laneWr: laneRow?.wr ?? null };
   }));
   // laneCounter: tegen een vaste lijst lane-tegenstanders altijd een andere champ uit je pool
-  // (Ayoub: Irelia main, maar Galio tegen Annie/Malphite/...). Gaat voor de comp-regel.
+  // (Ayoub: Irelia main, maar Illaoi tegen Malphite/Sett/Jax/...). Gaat voor de comp-regel.
   const laneRule = enemy && laneRules?.find((r) => r.vs.includes(enemy.lolaSlug));
   const comp = laneRule ? { slug: laneRule.slug, why: `${laneRule.why} (${enemy.name})`, strict: true }
     : dmgType ? compChoice(compRules, ids.map((id) => champs[id]).filter(Boolean), enemy, dmgType) : null;

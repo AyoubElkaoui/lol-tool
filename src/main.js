@@ -24,15 +24,15 @@ const PROFILES = {
   // pool: je eigen champs (eerste = main). backups: pas als de pool weg is (gebanned/gepakt).
   // oneTrick: de main altijd bovenaan zolang hij vrij is. comp: champ uit je pool die beter past
   // bij hun team (Irelia tegen een AD-team). duo: met wie je speelt en in welke lane hij staat.
-  // Ayoub (sinds 4-12-2026): mid, Irelia main; Galio alleen tegen de AP-mids waar Irelia van verliest
-  // (laneCounter: staat een van deze in jouw lane, dan wordt Galio de pick) of als Irelia weg is.
-  ayoub: { name: "Ayoub", lane: "middle", pool: ["irelia", "galio"], favorite: "irelia", oneTrick: true, teamPick: true,
-    laneCounter: [{ slug: "galio", vs: ["annie", "malphite", "malzahar", "sylas", "vex", "brand", "velkoz"], why: "Irelia verliest van deze AP-mid" }],
-    duo: { name: "Danny", lane: "jungle", riotName: "EversD", pool: ["kindred"] } },
-  // Danny (sinds 7-12-2026): jungle, Kindred main (one-trick); Wukong en Warwick alleen als Kindred weg is.
-  danny: { name: "Danny", lane: "jungle", pool: ["kindred"], favorite: "kindred", oneTrick: true, teamPick: true,
-    backups: ["wukong", "warwick"],
-    duo: { name: "Ayoub", lane: "middle", riotName: "QyoubK", pool: ["irelia", "galio"] } },
+  // Ayoub (sinds 15-12-2026): top, Irelia main. Illaoi alleen tegen de toplaners waar Irelia in Bronze
+  // het slechtst tegen doet (41-45%): Illaoi wint gemiddeld 53,7% tegen precies die lijst.
+  ayoub: { name: "Ayoub", lane: "top", pool: ["irelia", "illaoi"], favorite: "irelia", oneTrick: true, teamPick: true,
+    laneCounter: [{ slug: "illaoi", vs: ["malphite", "volibear", "sett", "jax", "nasus", "garen", "renekton"], why: "Irelia verliest deze lane (41-45% in Bronze); Illaoi wint hem" }],
+    duo: { name: "Danny", lane: "bottom", riotName: "EversD", pool: ["aphelios", "kalista", "vayne"] } },
+  // Danny (sinds 15-12-2026): ADC, Aphelios main; Kalista en Vayne als Aphelios weg is.
+  danny: { name: "Danny", lane: "bottom", pool: ["aphelios", "kalista", "vayne"], favorite: "aphelios", oneTrick: true, teamPick: true,
+    backups: [],
+    duo: { name: "Ayoub", lane: "top", riotName: "QyoubK", pool: ["irelia", "illaoi"] } },
 };
 
 // Profiel met de eigen aanpassingen uit de instellingen (pool/backups/duo-naam).
@@ -71,8 +71,8 @@ let settings = { profile: "ayoub", tier: "auto", autoRunes: true, autoItems: tru
 function loadSettings() {
   try { settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), "utf8")) }; } catch { /* defaults */ }
   // v0.1.15: oude standaard Gold+ paste niet bij jullie elo; eenmalig naar automatisch.
-  // v0.1.30: Danny Kindred; oude eigen pools eenmalig weg.
-  if (settings.poolsV !== 5) { settings.pools = {}; settings.poolsV = 5; try { saveSettings(); } catch { /* later */ } }
+  // v0.1.32: Ayoub top / Danny ADC; oude eigen pools eenmalig weg.
+  if (settings.poolsV !== 6) { settings.pools = {}; settings.poolsV = 6; try { saveSettings(); } catch { /* later */ } }
   if (!settings.tierMigrated) { if (settings.tier === "gold_plus") settings.tier = "auto"; settings.tierMigrated = true; try { saveSettings(); } catch { /* later */ } }
 }
 function saveSettings() { fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2)); }
@@ -484,7 +484,7 @@ async function processPick(session, champs, patch) {
     }
 
     // Matchup-laag: team-build, guide, situationele items (verandert als tegenstanders bijkomen).
-    const tb = an.teamBuild({ me, core: items.core, situational: items.situational, options: vsOptions || u?.itemOptions, itemData, team: state.team, laner: state.enemy, defaultBoot: items.boot, isBoot, style: items.style?.key });
+    const tb = an.teamBuild({ me, lane, core: items.core, situational: items.situational, options: vsOptions || u?.itemOptions, itemData, team: state.team, laner: state.enemy, defaultBoot: items.boot, isBoot, style: items.style?.key });
     state.teamBuild = { ...tb, bootsName: itemNames[tb.boots.id] };
     let insights = null;
     if (state.enemy) { try { insights = await lol.vsInsights({ ...opts, vs: state.enemy.lolaSlug }); } catch { /* geen matchup-data */ } }

@@ -174,9 +174,9 @@ function rankOptions(list) {
   return [...ok.sort((a, b) => lol.wilson(b.wins, b.games) - lol.wilson(a.wins, a.games)), ...rest];
 }
 
-function teamBuild({ me, core, situational, options, itemData, team, laner, defaultBoot, isBoot, style }) {
+function teamBuild({ me, lane, core, situational, options, itemData, team, laner, defaultBoot, isBoot, style }) {
   // Eigen spelplan voor deze champ (Irelia/Amumu/Nunu/Taliyah) gaat voor de algemene regels.
-  const own = team?.count >= 3 ? plans.forChamp(me?.lolaSlug, { team, laner, dmg: dmgType }) : null;
+  const own = team?.count >= 3 ? plans.forChamp(me?.lolaSlug, { team, laner, lane, dmg: dmgType }) : null;
   if (own && own.build.every((id) => itemData[id])) return own;
   const cls = myClass(me, core, itemData);
   const boots = chooseBoots({ me, team, laner, defaultBoot, cls });

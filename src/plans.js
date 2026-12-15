@@ -19,7 +19,31 @@ const marksmen = (team) => count(team, "marksmen");
 //   Endless Hunger 60,5% (666) · Hullbreaker 56,0% (3210) · Kraken 55,2% (7577) · Terminus 59,1% (301)
 //   Death's Dance 53,6% (8494) · Guardian Angel 58,4% (238) — Wit's End 49,8% (5319), Sterak's 49,8%,
 //   Maw 47,3% en Sundered Sky (te weinig games) eruit. Boots: Gluttonous 53,7% vs Steelcaps 47,0% / Mercury's 41,6%.
-function irelia({ team, laner, dmg }) {
+function irelia(ctx) {
+  return ctx.lane === "top" ? ireliaTop(ctx) : ireliaMid(ctx);
+}
+
+// Irelia TOP, Bronze 16.23 (gecheckt 15-12-2026), per item binnen de 3-item-builds:
+//   Hullbreaker 55,6% (2532) · Kraken 53,9% (1577) · BotRK 52,9% · Death's Dance 52,2% (2252) · Wit's End 50,4%
+//   Beste pad: BotRK > Hullbreaker > Kraken 60,4% (235). Top-Irelia wint in Bronze door torens te slopen.
+function ireliaTop({ team, laner, dmg }) {
+  const ap = apThreat(team, laner, dmg), tanks = count(team, "tanks");
+  const why = {};
+  const boots = { id: I.gluttonous, why: "wint het best van alle boots (top 50,0%, mid 53,7%; Steelcaps 40,7%, Mercury's 38,7%)" };
+  why[I.hull] = "beste item voor top-Irelia: 55,6% (2532 games). Splitpush: jij sloopt torens, zij moeten 2 man sturen";
+  let three;
+  if (tanks >= 2) { three = I.terminus; why[three] = `${tanks} tanks (${team.tanks.join(", ")}): Terminus, armor/MR + pen in lange fights`; }
+  else if (ap >= 3) { three = I.terminus; why[three] = `${ap} AP-dreigingen: Terminus geeft ook MR`; }
+  else { three = I.kraken; why[three] = "BotRK > Hullbreaker > Kraken wint 60,4%"; }
+  why[I.dd] = "52,2% (2252): overleven als ze met 2 komen";
+  why[I.ga] = "tweede leven in de fight die de game beslist";
+  why[I.hunger] = "teamfight in plaats van splitpush: 57,5% maar weinig games (167)";
+  const build = [I.botrk, boots.id, I.hull, three, I.dd, I.ga];
+  const defensive = [I.hunger, three === I.kraken ? I.terminus : I.kraken].filter((id) => !build.includes(id));
+  return { plan: "splitpush (Hullbreaker)" + (tanks >= 2 ? " tegen tanks" : ap >= 3 ? " tegen AP" : ""), boots, build, defensive, why };
+}
+
+function ireliaMid({ team, laner, dmg }) {
   const ap = apThreat(team, laner, dmg), tanks = count(team, "tanks");
   const why = {};
   const boots = { id: I.gluttonous, why: "wint het best van alle boots: 53,7% (Steelcaps 47,0%, Mercury's 41,6%)" };
