@@ -26,12 +26,12 @@ const PROFILES = {
   // bij hun team (Irelia tegen een AD-team). duo: met wie je speelt en in welke lane hij staat.
   // Ayoub (sinds 15-12-2026): alleen Irelia, top én mid. Geen automatische counter: bij een moeilijke
   // matchup (Irelia < HARD_MATCHUP in Bronze) toont de app de beste counters als optie.
-  ayoub: { name: "Ayoub", lane: "top", pool: ["irelia"], pools: { middle: ["irelia"] }, favorite: "irelia", oneTrick: true, teamPick: true, hardWarn: true,
+  ayoub: { name: "Ayoub", lane: "middle", pool: ["irelia"], pools: { top: ["irelia"] }, favorite: "irelia", oneTrick: true, teamPick: true, hardWarn: true,
     duo: { name: "Danny", lane: "bottom", riotName: "EversD", pool: ["aphelios", "kalista", "vayne"] } },
   // Danny (sinds 15-12-2026): ADC, Aphelios main; Kalista en Vayne als Aphelios weg is.
   danny: { name: "Danny", lane: "bottom", pool: ["aphelios", "kalista", "vayne"], favorite: "aphelios", oneTrick: true, teamPick: true,
     backups: [],
-    duo: { name: "Ayoub", lane: "top", riotName: "QyoubK", pool: ["irelia"] } },
+    duo: { name: "Ayoub", lane: "middle", riotName: "QyoubK", pool: ["irelia"] } },
 };
 
 // Profiel met de eigen aanpassingen uit de instellingen (pool/backups/duo-naam).
