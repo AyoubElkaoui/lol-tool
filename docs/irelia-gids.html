@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irelia speelgids</title>
+<meta name="claude:search" content="Speelgids voor Irelia in League of Legends, top en mid, met de knoppen, combo's als toetsenreeksen, lane-plan per level, runes, items en lastige matchups met counters. Donker Ionisch kleurenschema met turquoise messen en rode accenten. Een champion guide of cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1a1e;--bg2:#10252b;--panel:#142d34;--ink:#e9f1ef;--mute:#9db5b1;--blade:#3fd3bb;--red:#e4405a;--gold:#d9b46a;--line:#21424a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(36px,6vw,54px)}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+.lead{color:var(--mute);font-size:17px}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,26,30,.94);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--mute);text-decoration:none;padding:12px 10px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--blade)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.5vw,24px)}
+.board h3{color:var(--blade)}
+.combo{margin:14px 0 0}
+.combo b{display:block;font-size:15px;color:var(--gold);margin-bottom:6px}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.k{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border-radius:9px;font:700 18px "Source Sans 3",sans-serif;background:#1d3d45;border:1px solid #2f5b64;box-shadow:0 3px 0 #08171a;color:var(--ink)}
+.k.q{background:#16483f;border-color:var(--blade);color:var(--blade)}
+.k.e{background:#4a1f2a;border-color:var(--red);color:#ffb3bf}
+.k.r{background:#4b3c1c;border-color:var(--gold);color:var(--gold)}
+.k.w{background:#21364b;border-color:#6fa3d6;color:#bcd9f5}
+.k.aa{font-size:14px;color:var(--mute)}
+.arr{color:var(--mute);font-size:18px}
+.note{color:var(--mute);font-size:14.5px;margin-top:6px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .k{float:left;margin:2px 12px 4px 0}
+.card p{max-width:none}
+.big{font-family:Marcellus,serif;font-size:30px;color:var(--blade)}
+.steps{display:grid;gap:10px;margin-top:18px}
+.step{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.step .lv{font-family:Marcellus,serif;font-size:22px;color:var(--gold)}
+@media(max-width:520px){.step{grid-template-columns:minmax(0,1fr);gap:4px}}
+.build{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.it{background:#0f2126;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex:1 1 150px}
+.it small{display:block;color:var(--mute);font-size:13.5px}
+.it.core{border-color:var(--blade)}
+.it .n{color:var(--gold);font-weight:700;font-size:13px}
+.no{border-left:3px solid var(--red);padding:8px 12px;background:#2a1419;border-radius:0 10px 10px 0;margin-top:12px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 120px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bar .tr{height:12px;background:#0f2126;border-radius:6px;position:relative;overflow:hidden}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:6px}
+.bar .fifty{position:absolute;top:-2px;bottom:-2px;left:50%;width:2px;background:var(--gold)}
+.bar .ct{color:var(--blade);font-size:14px}
+@media(max-width:560px){.bar{grid-template-columns:90px minmax(0,1fr)}.bar .ct{grid-column:1/-1;padding-left:100px;margin-top:-4px}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:18px}
+.good{color:var(--mute);font-size:15px;margin-top:10px}
+.good b{color:var(--blade);font-weight:600}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0}
+.src{color:var(--mute);font-size:13.5px;margin-top:14px}
+.rune{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rune span{background:#0f2126;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px}
+.rune span.key{border-color:var(--gold);color:var(--gold);font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav><div class="scroll">
+<a href="#knoppen">Knoppen</a><a href="#combos">Combo's</a><a href="#lane">Lane</a><a href="#runes">Runes</a><a href="#items">Items</a><a href="#safe">Safe spelen</a><a href="#matchups">Matchups</a><a href="#fights">Fights</a><a href="#fouten">Fouten</a>
+</div></nav>
+
+<section class="band">
+<div class="in hero">
+<div>
+<h1>Irelia: zo speel je haar</h1>
+<p class="lead" style="margin-top:14px">Je schade zit niet in je Q, maar in de <b>auto's tussen je Q's</b>. Q is je deur naar binnen en je reset; E en R zijn wat die reset mogelijk maakt. Raak je E, dan ga je in. Mis je E, dan ga je niet in.</p>
+<p class="lead">Top of mid: alles hieronder werkt in beide lanes. Waar het verschilt, staat het erbij.</p>
+</div>
+<div class="board">
+<h3>De 3 combo's die je moet kunnen</h3>
+<div class="combo"><b>Trade (vanaf level 2)</b>
+<div class="keys"><span class="k e">E</span><span class="arr">›</span><span class="k q">Q</span><span class="arr">›</span><span class="k e">E</span><span class="arr">›</span><span class="k q">Q</span><span class="arr">›</span><span class="k aa">auto</span><span class="k aa">auto</span><span class="arr">›</span><span class="k q">Q</span></div>
+<p class="note">E1 neerleggen, Q naar een minion naast hem, E2 erdoorheen: stun + markering. Q op hem reset, twee auto's, en terug met Q over een minion.</p></div>
+<div class="combo"><b>All-in (level 6)</b>
+<div class="keys"><span class="k r">R</span><span class="arr">›</span><span class="k q">Q</span><span class="arr">›</span><span class="k aa">auto</span><span class="k aa">auto</span><span class="arr">›</span><span class="k e">E</span><span class="arr">›</span><span class="k q">Q</span><span class="arr">›</span><span class="k w">W</span><span class="arr">›</span><span class="k q">Q</span></div>
+<p class="note">R markeert, Q reset. Na de auto's een nieuwe E voor een tweede markering. Houd W vast op het moment dat hij zijn burst doet, laat los en maak hem af met Q als hij laag staat.</p></div>
+<div class="combo"><b>Wegkomen</b>
+<div class="keys"><span class="k q">Q</span><span class="k aa">minion</span><span class="arr">›</span><span class="k q">Q</span><span class="k aa">minion</span><span class="arr">›</span><span class="k q">Q</span><span class="k aa">minion</span></div>
+<p class="note">Q op een minion die doodgaat door de Q = Q is direct terug. Ketting richting je toren.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="knoppen">
+<div class="in">
+<h2>Wat elke knop doet</h2>
+<p class="lead">Kort en wat je ermee doet. Check bij twijfel "View abilities" in de client: Riot kan haar kit aanpassen.</p>
+<div class="grid">
+<div class="card"><span class="k">P</span><h3>Passief</h3><p>Elke ability die iets raakt geeft stacks, ook op minions. Max 4. Op 4 stacks: veel attack speed en extra schade op je auto's. <b>Ga pas trades doen met 4 stacks</b>, of zorg dat je ze in de trade bouwt.</p></div>
+<div class="card"><span class="k q">Q</span><h3>Bladesurge</h3><p>Dash naar een doelwit, heal, telt als auto voor BotRK/Kraken. <b>Reset</b> als het doelwit sterft of gemarkeerd is (door E of R). Doet extra schade op minions: zo last-hit je veilig.</p></div>
+<div class="card"><span class="k w">W</span><h3>Defiant Dance</h3><p>Vasthouden = veel minder schade, vooral fysiek. Loslaten = schade in een lijn. Gebruik hem <b>tegen zijn burst</b> (zijn combo of ult), niet als opener.</p></div>
+<div class="card"><span class="k e">E</span><h3>Flawless Duet</h3><p>Mes 1 neerleggen, mes 2 gooien. Wie ertussen staat: <b>stun + markering</b>. Makkelijkst: eerst Q tegen hem aan, dan E1 en E2 vlak naast hem.</p></div>
+<div class="card"><span class="k r">R</span><h3>Vanguard's Edge</h3><p>Messen in een kegel: iedereen geraakt = gemarkeerd. Daarna een muur die vertraagt en schade doet als ze erdoorheen lopen. Van dichtbij gooien of op een gestunde vijand. Vervangt een gemiste E.</p></div>
+<div class="card"><span class="big">Q › W › E</span><h3>Skillvolgorde</h3><p>Q, E, W, Q, Q, R, Q, W, Q. Q eerst maxen, dan W, E als laatste. Spells: <b>Flash + Ignite</b>.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="combos">
+<div class="in">
+<h2>E raken: daar hangt alles van af</h2>
+<p class="lead">Zonder E geen stun, geen markering, geen reset. Drie manieren om hem te raken, van makkelijk naar moeilijk.</p>
+<div class="grid">
+<div class="card"><h3>1. Eerst Q, dan E</h3><p>Q op hem (of een minion naast hem). Nu sta je ernaast: E1 achter hem, E2 aan jouw kant. Bijna niet te ontwijken.</p><div class="keys"><span class="k q">Q</span><span class="arr">›</span><span class="k e">E1</span><span class="arr">›</span><span class="k e">E2</span></div></div>
+<div class="card"><h3>2. Op afstand</h3><p>E1 <b>achter</b> hem, E2 vanaf jouw kant. Mik op waar hij heen loopt, niet waar hij staat. Daarna Q op de markering.</p><div class="keys"><span class="k e">E1</span><span class="arr">›</span><span class="k e">E2</span><span class="arr">›</span><span class="k q">Q</span></div></div>
+<div class="card"><h3>3. Met R</h3><p>R eerst: hij is gemarkeerd en vertraagd door de muur. Dan is je E een makkelijke tweede markering.</p><div class="keys"><span class="k r">R</span><span class="arr">›</span><span class="k q">Q</span><span class="arr">›</span><span class="k e">E</span><span class="arr">›</span><span class="k q">Q</span></div></div>
+</div>
+<div class="no"><b>Gemiste E = niet ingaan.</b> Loop terug, wacht de cooldown af. Zonder markering heb je maar één Q in de fight.</div>
+</div>
+</section>
+
+<section class="band alt" id="lane">
+<div class="in">
+<h2>Lane-plan per level</h2>
+<div class="steps">
+<div class="step"><div class="lv">Level 1</div><div>Alleen last-hitten met Q op minions die doodgaan (dan is Q terug). Niet op de laner Q'en: je hebt geen E en geen stacks.</div></div>
+<div class="step"><div class="lv">Level 2</div><div>Je eerste powerspike: E erbij. Pak level 2 vóór hem (eerste wave + 1 minion van de tweede) en doe direct de trade-combo.</div></div>
+<div class="step"><div class="lv">Level 3–5</div><div>Trade als je passief op 4 stacks kan komen en zijn belangrijkste ability op cooldown is. Na de trade terug met Q over minions. Wave groot aan zijn kant? Dan niet ingaan: minions slaan hard.</div></div>
+<div class="step"><div class="lv">Level 6</div><div>All-in met R. Kijk eerst: Flash van hem weg? Ignite klaar? Dan is dit je kill-moment.</div></div>
+<div class="step"><div class="lv">Eerste back</div><div>Doel: genoeg goud voor <b>Blade of the Ruined King</b>-onderdelen. Altijd een control ward mee.</div></div>
+<div class="step"><div class="lv">Na lane</div><div><b>Top:</b> splitpush met Hullbreaker (zie Fights). <b>Mid:</b> naar draak met je team zodra bot of jungle erheen gaat.</div></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Start</h3><p><b>Doran's Blade + potion.</b> Tegen een mage die je niet kunt bereiken (Xerath, Ziggs, Lux, Vel'Koz): Doran's Shield.</p></div>
+<div class="card"><h3>Tegen melee</h3><p>Jij wint de trade als je eerst E raakt. Zij winnen als ze jou eerst raken terwijl jij geen stacks hebt.</p></div>
+<div class="card"><h3>Tegen ranged</h3><p>Wacht tot zijn belangrijkste skillshot mis is (Lux Q, Ahri E), dan Q over de minions naar hem toe.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="runes">
+<div class="in">
+<h2>Runes en spells</h2>
+<p class="lead">Wat in Bronze het meest gespeeld wordt en het best wint is hier dezelfde pagina. De LoL Tool zet hem automatisch.</p>
+<div class="rune"><span class="key">Conqueror</span><span>Triumph</span><span>Legend: Alacrity</span><span>Last Stand</span></div>
+<div class="rune"><span>Triple Tonic</span><span>Jack of All Trades</span></div>
+<div class="rune"><span>Attack speed</span><span>Adaptive force</span><span>Health</span></div>
+<p class="src">Bronze, patch 16.23: top 48,0% over 16.220 games, mid 49,1% over 14.560 games (lolalytics).</p>
+</div>
+</section>
+
+<section class="band alt" id="items">
+<div class="in">
+<h2>Welke build in welke situatie</h2>
+<p class="lead">Irelia is een schade-bruiser. Er is geen vaste build: tel in het laadscherm hun tanks en AP-champs en kies een van deze vier. Alleen Blade ligt vast.</p>
+<div class="two">
+<div class="card"><h3>Geen enkele tank</h3><p class="note">Kills maken en doorhealen. Top: Hullbreaker, Kraken, Endless Hunger</p><div class="build"><div class="it core">1. Blade of the Ruined King<small>altijd eerst</small></div><div class="it core">Boots: Gluttonous Greaves<small>of Mercury's, zie onder</small></div><div class="it core">2. Kraken Slayer<small>schade</small></div><div class="it core">3. Endless Hunger<small>heal na kills</small></div><div class="it">4. Death's Dance<small>overleven</small></div><div class="it">5. Guardian Angel<small>tweede leven</small></div></div><p class="note">Loopt het niet en maak je geen kills? Death's Dance vóór Endless Hunger.</p></div><div class="card"><h3>Vooral AD, 1 tank</h3><p class="note">Top: wissel Kraken en Hullbreaker om</p><div class="build"><div class="it core">1. Blade of the Ruined King<small>altijd eerst</small></div><div class="it core">Boots: Gluttonous Greaves<small>of Mercury's, zie onder</small></div><div class="it core">2. Kraken Slayer<small>schade</small></div><div class="it core">3. Death's Dance<small>50 armor, vertraagt schade</small></div><div class="it">4. Hullbreaker<small>500 HP</small></div><div class="it">5. Guardian Angel<small>tweede leven</small></div></div><p class="note">Blade, Kraken, Death's Dance: mid 53,6% over 7.545 games.</p></div><div class="card"><h3>Tegen 3 of meer AP</h3><p class="note">Top en mid</p><div class="build"><div class="it core">1. Blade of the Ruined King<small>altijd eerst</small></div><div class="it core">Boots: Gluttonous Greaves<small>of Mercury's, zie onder</small></div><div class="it core">2. Hullbreaker<small>500 HP</small></div><div class="it core">3. Wit's End<small>45 MR en tenacity</small></div><div class="it">4. Kraken Slayer<small>schade</small></div><div class="it">5. Guardian Angel<small>tweede leven</small></div></div><p class="note">Blade, Hullbreaker, Wit's End: top 53,2%, mid 50,8%.</p></div><div class="card"><h3>Tegen 2 of meer tanks</h3><p class="note">Top: Hullbreaker in plaats van Kraken</p><div class="build"><div class="it core">1. Blade of the Ruined King<small>altijd eerst</small></div><div class="it core">Boots: Gluttonous Greaves<small>of Mercury's, zie onder</small></div><div class="it core">2. Kraken Slayer<small>schade</small></div><div class="it core">3. Terminus<small>pen, armor en MR</small></div><div class="it">4. Death's Dance<small>overleven</small></div><div class="it">5. Guardian Angel<small>tweede leven</small></div></div><p class="note">Terminus pas als 3e item. Als 2e wint hij minder dan Kraken.</p></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Je staat voor</h3><p>Endless Hunger als 3e item. Elke kill geeft je heal voor de volgende.</p></div>
+<div class="card"><h3>Je staat achter</h3><p>Hullbreaker als 2e, dan Death's Dance (mid 54,4%). Push een zijlane, zoek geen 1 tegen 1.</p></div>
+<div class="card"><h3>Eén AP-champ one-shot je</h3><p>Maw of Malmortius als 4e item, in plaats van Kraken: een schild als je onder 30% komt.</p></div>
+<div class="card"><h3>3 of meer met stun of root</h3><p>Mercury's Treads in plaats van Gluttonous Greaves.</p></div>
+<div class="card"><h3>Hun team healt veel</h3><p>Laat iemand anders anti-heal kopen. Chempunk Chainsword op Irelia: 39 tot 43%.</p></div>
+</div>
+<div class="no"><b>Tank-build:</b> met een puur tank-item bij je eerste 3 wint Irelia 39 tot 43%. <b>AP-build:</b> 46% op mid. Beide niet doen. <b>Wit's End als 2e item:</b> 35 tot 36%, het slechtst van alle 2e items.</div>
+<p class="src">Iron en Bronze samen, laatste 30 dagen, lolalytics. Percentages zijn alleen te vergelijken bij evenveel items. De cijfers zijn niet uitgesplitst per vijandelijk team: welke build bij welk team hoort is een afweging op basis van de item-stats. Tank-items koop je vaker als je verliest, dus een deel van dat verschil komt daardoor.</p>
+</div>
+</section>
+
+<section class="band" id="safe">
+<div class="in">
+<h2>Safe spelen: jouw deaths beslissen je games</h2>
+<p class="lead">Uit 53 van je eigen ranked-games op Irelia. Dit is hoe vaak je wint, naar hoeveel keer je doodging vóór minuut 15.</p>
+<div id="dd" style="max-width:760px"></div>
+<div class="grid">
+<div class="card"><h3>Vóór minuut 8</h3><p>73% van je deaths is een verloren 1 tegen 1. Onder de helft HP en geen E klaar: niet vechten, terug naar je toren of naar huis.</p></div>
+<div class="card"><h3>Na minuut 15</h3><p>83% van je deaths is tegen 2 of meer man. Zie je er 3 niet op de map, ga dan niet voorbij de rivier.</p></div>
+<div class="card"><h3>Na een death</h3><p>29% van je deaths valt binnen 2 minuten na de vorige. Eerst één wave farmen, dan pas weer vechten.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="matchups">
+<div class="in">
+<h2>Lastige matchups en je counter</h2>
+<p class="lead">Rood = hoeveel Irelia wint, goudstreep = 50%. Rechts de pick die het best wint als je wilt wisselen. De LoL Tool laat dit zien als Irelia onder de 46% zit.</p>
+<div class="two">
+<div><h3>Top</h3><div id="mt"></div><p class="good" id="gt"></p></div>
+<div><h3>Mid</h3><div id="mm"></div><p class="good" id="gm"></p></div>
+</div>
+<p class="src">Bronze, laatste 30 dagen, alleen matchups met 300+ games (lolalytics). Op mid zijn de lastige matchups minder erg dan op top.</p>
+</div>
+</section>
+
+<section class="band alt" id="fights">
+<div class="in">
+<h2>Na de lane: zo win je de game</h2>
+<div class="two">
+<div class="card">
+<h3>Splitpushen (top)</h3>
+<ul>
+<li>Push de lane aan de andere kant van de map dan waar je team staat.</li>
+<li>Komen ze met 2 of meer? Weg. Dan staat je team 4 tegen 3.</li>
+<li>Draak, baron of Elder binnen een minuut? Stop met pushen en ga naar je team.</li>
+<li>Control ward bij de jungle-ingang van je lane. Geen vision = niet te ver doorpushen.</li>
+</ul>
+</div>
+<div class="card">
+<h3>Teamfight</h3>
+<ul>
+<li>Ga niet als eerste. Wacht tot hun engage en hun cc op cooldown zijn.</li>
+<li>Dan R op de groep: iedereen gemarkeerd, Q van champ naar champ.</li>
+<li>Begin op een minion of de dichtstbijzijnde vijand, eindig op de carry.</li>
+<li>W vasthouden als hun burst op jou komt, niet eerder.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="fouten">
+<div class="in">
+<h2>De fouten die je games kosten</h2>
+<div class="grid">
+<div class="card"><h3>Alleen Q spammen</h3><p>Q, dan 2-3 auto's, dan pas weer Q. Je passief en je items doen hun schade op auto's.</p></div>
+<div class="card"><h3>Ingaan zonder stacks</h3><p>Zonder 4 stacks heb je geen attack speed. Bouw ze op met Q op minions, E, of W-loslaten vlak voor de trade.</p></div>
+<div class="card"><h3>W als opener</h3><p>W vasthouden aan het begin = je verspilt hem. Bewaar hem voor zijn combo.</p></div>
+<div class="card"><h3>Ingaan met gemiste E</h3><p>Geen markering = geen reset = één Q. Loop terug.</p></div>
+<div class="card"><h3>Tank-items vroeg</h3><p>Eerst schade (Blade + Kraken of Hullbreaker). Zonder kills geen heal en geen resets.</p></div>
+<div class="card"><h3>Oefenen</h3><p>Practice Tool, 10 minuten: E-stun, Q, 3 auto's, W loslaten, Q. Daarna dezelfde combo met R ervoor.</p></div>
+</div>
+</div>
+</section>
+
+<script>
+{
+const top=[["Jax",39.1,"Illaoi 58,1%"],["Volibear",40.8,"Teemo 54,4%"],["Sett",41.8,"Illaoi 52,4%"],["Tryndamere",43.2,"Teemo 55,0%"],["Garen",43.4,"Teemo 52,0%"],["Trundle",43.6,"Teemo 54,6%"],["Illaoi",43.9,"Mordekaiser 54,7%"],["Kled",44.0,"Singed 55,3%"]];
+const mid=[["Annie",44.1,"Malzahar 55,1%"],["Vladimir",44.2,"Malzahar 56,5%"],["Vex",45.0,"Veigar 55,8%"],["Veigar",45.4,"geen betere"],["Fizz",46.5,"Vladimir 50,4%"],["Ekko",46.7,"geen betere"],["Malzahar",47.2,"Aurelion Sol 50,6%"],["Viktor",47.8,"geen betere"]];
+document.getElementById("dd").innerHTML=[["0 of 1 keer",88,"7 van 8"],["2 of 3 keer",56,"14 van 25"],["4 of meer",15,"3 van 20"]].map(([l,w,t])=>`<div class="bar"><span>${l}</span><div class="tr"><div class="fill" style="width:${w}%;background:var(--blade)"></div><div class="fifty"></div></div><span class="ct">${t} gewonnen</span></div>`).join("");
+const f=n=>n.toFixed(1).replace(".",",")+"%";
+const rows=l=>l.map(([c,w,ct])=>`<div class="bar"><span>${c} <b>${f(w)}</b></span><div class="tr"><div class="fill" style="width:${w}%"></div><div class="fifty"></div></div><span class="ct">${ct}</span></div>`).join("");
+document.getElementById("mt").innerHTML=rows(top);
+document.getElementById("mm").innerHTML=rows(mid);
+document.getElementById("gt").innerHTML="Beste top-matchups: <b>Jayce 57,6%</b>, Quinn 57,0%, Ambessa 56,4%, Gragas 54,5%, Kennen 53,9%.";
+document.getElementById("gm").innerHTML="Beste mid-matchups: <b>Akshan 59,6%</b>, Taliyah 54,9%, Zoe 54,4%, Anivia 53,5%, Zed 53,4%.";
+}
+</script>
+</body>
+</html>

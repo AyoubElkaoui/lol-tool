@@ -14,53 +14,52 @@ const apThreat = (team, laner, dmg) => count(team, "ap") + (laner && dmg(laner) 
 const adThreat = (team, laner, dmg) => count(team, "ad") + (laner && dmg(laner) === "AD" ? 1 : 0);
 const marksmen = (team) => count(team, "marksmen");
 
-// Irelia mid, Bronze 16.23: winrate per item binnen de 3-item-builds (zelfde fase vergeleken),
-// gerangschikt op Wilson-ondergrens, niet op hoe vaak het gekocht wordt. Gecheckt 7-12-2026:
-//   Endless Hunger 60,5% (666) · Hullbreaker 56,0% (3210) · Kraken 55,2% (7577) · Terminus 59,1% (301)
-//   Death's Dance 53,6% (8494) · Guardian Angel 58,4% (238) — Wit's End 49,8% (5319), Sterak's 49,8%,
-//   Maw 47,3% en Sundered Sky (te weinig games) eruit. Boots: Gluttonous 53,7% vs Steelcaps 47,0% / Mercury's 41,6%.
-function irelia(ctx) {
-  return ctx.lane === "top" ? ireliaTop(ctx) : ireliaMid(ctx);
-}
-
-// Irelia TOP, Bronze 16.23 (gecheckt 15-12-2026), per item binnen de 3-item-builds:
-//   Hullbreaker 55,6% (2532) · Kraken 53,9% (1577) · BotRK 52,9% · Death's Dance 52,2% (2252) · Wit's End 50,4%
-//   Beste pad: BotRK > Hullbreaker > Kraken 60,4% (235). Top-Irelia wint in Bronze door torens te slopen.
-function ireliaTop({ team, laner, dmg }) {
-  const ap = apThreat(team, laner, dmg), tanks = count(team, "tanks");
-  const why = {};
-  const boots = { id: I.gluttonous, why: "wint het best van alle boots (top 50,0%, mid 53,7%; Steelcaps 40,7%, Mercury's 38,7%)" };
-  why[I.hull] = "beste item voor top-Irelia: 55,6% (2532 games). Splitpush: jij sloopt torens, zij moeten 2 man sturen";
-  let three;
-  if (tanks >= 2) { three = I.terminus; why[three] = `${tanks} tanks (${team.tanks.join(", ")}): Terminus, armor/MR + pen in lange fights`; }
-  else if (ap >= 3) { three = I.terminus; why[three] = `${ap} AP-dreigingen: Terminus geeft ook MR`; }
-  else { three = I.kraken; why[three] = "BotRK > Hullbreaker > Kraken wint 60,4%"; }
-  why[I.dd] = "52,2% (2252): overleven als ze met 2 komen";
-  why[I.ga] = "tweede leven in de fight die de game beslist";
-  why[I.hunger] = "teamfight in plaats van splitpush: 57,5% maar weinig games (167)";
-  const build = [I.botrk, boots.id, I.hull, three, I.dd, I.ga];
-  const defensive = [I.hunger, three === I.kraken ? I.terminus : I.kraken].filter((id) => !build.includes(id));
-  return { plan: "splitpush (Hullbreaker)" + (tanks >= 2 ? " tegen tanks" : ap >= 3 ? " tegen AP" : ""), boots, build, defensive, why };
-}
-
-function ireliaMid({ team, laner, dmg }) {
-  const ap = apThreat(team, laner, dmg), tanks = count(team, "tanks");
-  const why = {};
-  const boots = { id: I.gluttonous, why: "wint het best van alle boots: 53,7% (Steelcaps 47,0%, Mercury's 41,6%)" };
-  // Item 2: Kraken, tenzij ze tanky zijn of veel AP hebben: dan Terminus (armor + MR terwijl je slaat).
-  let two;
-  if (tanks >= 2) { two = I.terminus; why[two] = `${tanks} tanks (${team.tanks.join(", ")}): Terminus 59,1%, armor/MR + pen in lange fights`; }
-  else if (ap >= 3) { two = I.terminus; why[two] = `${ap} AP-dreigingen: Terminus geeft ook MR (59,1%); Wit's End wint maar 49,8%`; }
-  else { two = I.kraken; why[two] = "Kraken: 55,2% over 7577 games, de vaste 2e"; }
-  const other = two === I.kraken ? I.terminus : I.kraken;
-  why[other] = other === I.terminus ? "tegen tanks / veel AP in plaats van Kraken (59,1%)" : "tegen squishies in plaats van Terminus (55,2%)";
-  why[I.hunger] = "beste 3e item: 60,5% (666 games), heal op alle schade";
-  why[I.dd] = "53,6% over 8494 games: kill = schade vervalt + heal";
-  why[I.ga] = "58,4%: tweede leven in de fight die de game beslist";
-  why[I.hull] = "56,0% (3210): lane verloren / splitpushen in plaats van Death's Dance";
-  const build = [I.botrk, boots.id, two, I.hunger, I.dd, I.ga];
-  const defensive = [I.hull, other].filter((id) => !build.includes(id));
-  return { plan: tanks >= 2 ? "tegen tanks" : ap >= 3 ? "tegen AP" : "standaard (Kraken)", boots, build, defensive, why };
+// Irelia, Bronze laatste 30 dagen (gecheckt 25-12-2026, lolalytics). Item 2 is altijd schade:
+//   mid  2e item: Kraken 48,2% (6197) · Hullbreaker 48,0% (2213) · Death's Dance 42,7% · Wit's End 37,5%
+//   top  2e item: Hullbreaker 45,2% (7528) · Kraken 42,0% (3660) · Wit's End 35,6%
+//   Terminus als 2e (Gold+): 41,6% mid / 40,4% top, dus pas als 3e.
+//   mid  3 items: Kraken>DD 54,9% (5867) · Hull>DD 56,4% (1606) · Hull>Wit's 53,4% (901) · Kraken>Wit's 51,6%
+//   top  3 items: Hull>Kraken 58,2% (1103) · Hull>Wit's 54,3% (3493) · Hull>DD 53,1% (4549)
+//   Met een puur tank-item bij 3 items: 41-43% · AP: 45-50% (te weinig games).
+// Iron (25-12) geeft dezelfde volgorde: 2e item mid Kraken 41,2 / Hull 41,1 / DD 38,0 / Wit's 33,1; top Hull 41,1 / Kraken 40,1 / Wit's 34,4.
+// De data is niet uitgesplitst op hun team: wélke variant bij welk team hoort is eigen afweging.
+function irelia({ team, lane }) {
+  const top = lane === "top";
+  const ap = count(team, "ap"), tanks = count(team, "tanks"), cc = count(team, "cc");
+  const why = { [I.botrk]: "altijd eerst" };
+  const boots = cc >= 3 && ap >= 2
+    ? { id: I.mercs, why: `${cc}x CC en ${ap} AP: 30% tenacity + MR` }
+    : { id: I.gluttonous, why: "omnivamp, groeit per takedown; wint het best van alle boots" };
+  let plan, items, alt;
+  if (ap >= 3) {
+    plan = "tegen AP";
+    items = [I.hull, I.wits, I.kraken, I.ga];
+    why[I.hull] = "500 HP helpt tegen AP én AD";
+    why[I.wits] = `${ap} AP: 45 MR + 20% tenacity, maar pas als 3e item (als 2e wint hij het minst)`;
+    alt = [I.maw, I.hunger, I.dd];
+  } else if (tanks >= 2) {
+    plan = "tegen tanks";
+    items = [top ? I.hull : I.kraken, I.terminus, I.dd, I.ga];
+    why[I.terminus] = `${tanks} tanks (${team.tanks.join(", ")}): pen + armor/MR, als 3e item`;
+    alt = [top ? I.kraken : I.hull, I.hunger];
+  } else if (tanks === 0) {
+    // Niemand die lang blijft staan: kills maken en doorhealen.
+    plan = "tegen squishies";
+    items = top ? [I.hull, I.kraken, I.hunger, I.ga] : [I.kraken, I.hunger, I.dd, I.ga];
+    alt = top ? [I.dd, I.wits] : [I.hull, I.wits];
+  } else {
+    plan = "tegen AD";
+    items = [top ? I.hull : I.kraken, I.dd, top ? I.kraken : I.hull, I.ga];
+    alt = [I.hunger, I.wits];
+  }
+  why[I.kraken] = "schade: maakt lage doelwitten af";
+  why[I.hull] ||= top ? "beste 2e item op top: 45,2% (7528 games)" : "sta je achter: 500 HP, even goed als Kraken (48,0% vs 48,2% in Bronze)";
+  why[I.dd] = "overleven: schade komt vertraagd binnen, kill wist de rest";
+  why[I.hunger] = "sta je voor: elke kill geeft omnivamp";
+  why[I.ga] = "laat in de game: tweede leven";
+  why[I.maw] = "één AP-champ killt je in één combo";
+  why[I.wits] ||= "wordt hun AP fed: als 3e of 4e item, nooit als 2e";
+  return { plan, boots, build: [I.botrk, boots.id, ...items], defensive: alt.filter((id) => !items.includes(id)), why };
 }
 
 function amumu({ team }) {
