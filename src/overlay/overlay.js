@@ -50,7 +50,7 @@ function render(d) {
       parts.push(`<div class="sect">Hun team</div><div class="team">${d.enemyTeam.map((e) => `<span class="mate ${e.dead ? "dead" : ""} ${e.fed ? "fed" : ""} ${e.me ? "mine" : ""}" title="${esc(e.name)}">${champImg(e.img)}<i>${e.dead ? e.secs + "s" : e.level}</i><small>${esc(e.kda)}</small></span>`).join("")}</div>`);
     }
     if (d.next) {
-      parts.push(`<div class="row">${img(d.next.id)}<span>Volgende: <b>${esc(d.next.name)}</b> ${d.next.missing ? `<span class="muted">nog ${d.next.missing} goud</span>` : `<span class="ok">kopen kan!</span>`}</span></div>`);
+      parts.push(`<div class="row">${img(d.next.id)}<span>Volgende: <b>${esc(d.next.name)}</b> ${d.next.missing ? `<span class="muted">nog ${d.next.missing} goud</span>` : `<span class="ok">kopen kan!</span>`}${d.next.why ? `<br><span class="muted">${esc(d.next.why)}</span>` : ""}</span></div>`);
     }
     if (d.threat) {
       const t = d.threat;

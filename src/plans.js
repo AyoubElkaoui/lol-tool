@@ -35,7 +35,7 @@ function irelia({ team, lane }) {
     plan = "tegen AP";
     items = [I.hull, I.wits, I.kraken, I.ga];
     why[I.hull] = "500 HP helpt tegen AP én AD";
-    why[I.wits] = `${ap} AP: 45 MR + 20% tenacity, maar pas als 3e item (als 2e wint hij het minst)`;
+    why[I.wits] = `${ap} AP: 45 MR + 20% tenacity. Doet je laner AP: neem hem direct na je boots`;
     alt = [I.maw, I.hunger, I.dd];
   } else if (tanks >= 2) {
     plan = "tegen tanks";
@@ -58,7 +58,7 @@ function irelia({ team, lane }) {
   why[I.hunger] = "sta je voor: elke kill geeft omnivamp";
   why[I.ga] = "laat in de game: tweede leven";
   why[I.maw] = "één AP-champ killt je in één combo";
-  why[I.wits] ||= "wordt hun AP fed: als 3e of 4e item, nooit als 2e";
+  why[I.wits] ||= "wordt hun AP fed: of bouwt je AP-laner armor: dan direct na Blade en boots";
   return { plan, boots, build: [I.botrk, boots.id, ...items], defensive: alt.filter((id) => !items.includes(id)), why };
 }
 

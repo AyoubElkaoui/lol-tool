@@ -6,6 +6,7 @@
 const https = require("https");
 const an = require("./analysis");
 const guide = require("./guide");
+const react = require("./react");
 
 function get(path) {
   return new Promise((resolve, reject) => {
@@ -28,6 +29,7 @@ const DRAGON_RESPAWN = 300, BARON_RESPAWN = 360, ELDER_RESPAWN = 360;
 const CONTROL_WARD = 2055;
 const LEGENDARY_GOLD = 2200;   // vanaf dit bedrag telt een item als "item af" (powerspike)
 const ALERT_SECS = 25;         // zo lang (game-tijd) blijft een melding staan
+const LANE_END = 900;          // tot 15:00 telt je laner, daarna de sterkste vijand
 const TILT_WINDOW = 150;       // 2 deaths binnen zoveel seconden = tilt-melding
 const POS = { top: "TOP", jungle: "JUNGLE", middle: "MIDDLE", bottom: "BOTTOM", support: "UTILITY" };
 const LANE_NL = { top: "top", jungle: "jungle", middle: "mid", bottom: "bot", support: "support" };
@@ -214,9 +216,20 @@ function analyse(d, { itemData, champs, plan, targets, lane = null, laneEnemyId 
 
   // Volgende item uit je build dat je nog niet hebt, en hoeveel goud je nog mist.
   const owned = new Set((me.items || []).map((i) => i.itemID));
-  const nextId = (plan?.build || []).find((id) => itemData[id] && !owned.has(id) && !itemData[id].tags.includes("Boots"));
+  // Irelia reageert op wat de tegenstander koopt: eerst je laner, na de lane-fase wie het sterkst is.
+  let reactive = null;
+  if (myChamp?.slug === "Irelia") {
+    const laner = lane ? enemyIn(lane) : null;
+    const foe = (t < LANE_END && laner) || top?.p;
+    if (foe) reactive = react.nextItem({
+      mine: [...owned], his: (foe.items || []).map((i) => i.itemID), type: an.dmgType(champOfP(foe)),
+      name: champOfP(foe)?.name || foe.championName, lane, itemData,
+    });
+  }
+  const nextId = reactive?.id || (plan?.build || []).find((id) => itemData[id] && !owned.has(id) && !itemData[id].tags.includes("Boots"));
+  if (reactive && threat) threat.item = null; // één advies tegelijk
   const gold = Math.floor(ap.currentGold || 0);
-  const next = nextId ? { id: nextId, name: itemData[nextId].name, cost: itemData[nextId].gold, missing: Math.max(0, itemData[nextId].gold - gold) } : null;
+  const next = nextId ? { id: nextId, name: itemData[nextId].name, cost: itemData[nextId].gold, missing: Math.max(0, itemData[nextId].gold - gold), why: reactive?.why || null } : null;
 
   // Objectives: respawn na een kill (alleen wat in de kill-meldingen staat).
   const ev = d.events?.Events || [];
@@ -307,6 +320,7 @@ function analyse(d, { itemData, champs, plan, targets, lane = null, laneEnemyId 
 
   // Je directe tegenstander uitgebreid, en hun hele team in één rij (level, KDA, dood).
   const opp = opponentView(laneOpp, me, { itemData, plan, champ: laneOpp ? champOfP(laneOpp) : null, tips, t });
+  if (reactive && opp) opp.counter = null;
   const enemyTeam = rows.map((r) => ({
     name: r.champ?.name || r.p.championName, img: r.champ?.image || null, level: r.p.level || 0,
     kda: `${r.p.scores?.kills || 0}/${r.p.scores?.deaths || 0}/${r.p.scores?.assists || 0}`,
