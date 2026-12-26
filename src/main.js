@@ -758,6 +758,7 @@ async function liveTick() {
     const plan = {
       build: state.teamBuild?.build || state.items?.core || [],
       extra: [...(state.items?.situational || []), ...[4, 5, 6].flatMap((k) => (opts[k] || []).map((o) => o.id))],
+      pool: state.items?.pool || [],
     };
     const p = prof();
     const lane = state.lane || p.lane;

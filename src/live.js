@@ -216,14 +216,16 @@ function analyse(d, { itemData, champs, plan, targets, lane = null, laneEnemyId 
 
   // Volgende item uit je build dat je nog niet hebt, en hoeveel goud je nog mist.
   const owned = new Set((me.items || []).map((i) => i.itemID));
-  // Irelia reageert op wat de tegenstander koopt: eerst je laner, na de lane-fase wie het sterkst is.
+  // Reageren op wat de tegenstander koopt: eerst je laner, na de lane-fase wie het sterkst is.
   let reactive = null;
-  if (myChamp?.slug === "Irelia") {
+  if (myChamp && plan?.build?.length) {
     const laner = lane ? enemyIn(lane) : null;
     const foe = (t < LANE_END && laner) || top?.p;
+    const ids = (p) => (p.items || []).map((i) => i.itemID);
     if (foe) reactive = react.nextItem({
-      mine: [...owned], his: (foe.items || []).map((i) => i.itemID), type: an.dmgType(champOfP(foe)),
-      name: champOfP(foe)?.name || foe.championName, lane, itemData,
+      mine: [...owned], his: ids(foe), type: react.damageType(ids(foe), itemData, an.dmgType(champOfP(foe))),
+      name: champOfP(foe)?.name || foe.championName, lane, itemData, slug: myChamp.slug,
+      cls: an.myClass(myChamp, plan.build, itemData), build: plan.build, pool: [...(plan.extra || []), ...(plan.pool || [])], team: enemies.map(ids),
     });
   }
   const nextId = reactive?.id || (plan?.build || []).find((id) => itemData[id] && !owned.has(id) && !itemData[id].tags.includes("Boots"));

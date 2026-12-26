@@ -6,7 +6,7 @@ const plans = require("./plans");
 const lol = require("./lolalytics");
 const HEALERS = new Set(["aatrox", "drmundo", "fiddlesticks", "illaoi", "irelia", "jax", "kayn", "maokai", "mordekaiser", "nasus", "olaf", "renekton", "sett", "soraka", "swain", "sylas", "tryndamere", "vladimir", "volibear", "warwick", "yone", "yuumi", "zac", "briar", "ambessa", "garen", "darius", "nami", "sona", "senna", "kindred", "rengar", "vayne"]);
 const CC_HEAVY = new Set(["leona", "nautilus", "morgana", "lissandra", "sejuani", "amumu", "malphite", "ashe", "rell", "thresh", "blitzcrank", "alistar", "maokai", "zac", "ornn", "galio", "skarner", "veigar", "lux"]);
-const AD_OVERRIDE = new Set(["kayn", "shaco", "sett", "rengar", "nocturne", "yone", "yasuo", "masteryi", "belveth", "kalista", "senna", "pyke", "naafiri"]);
+const AD_OVERRIDE = new Set(["kayn", "shaco", "sett", "rengar", "nocturne", "yone", "yasuo", "masteryi", "belveth", "kalista", "senna", "pyke", "naafiri", "qiyana", "smolder"]);
 const AP_OVERRIDE = new Set(["corki", "kayle", "diana", "akali", "katarina", "ekko", "fizz", "gragas", "sylas", "mordekaiser", "singed", "rumble", "elise", "evelynn", "nidalee", "amumu", "fiddlesticks", "kennen", "teemo", "gwen", "lillia", "vladimir", "swain", "aurora", "mel", "hwei", "smolder"]);
 
 // AD of AP: eerst de uitzonderingen (AP-bruisers als Diana/Mordekaiser), dan Riot's eigen

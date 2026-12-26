@@ -145,7 +145,12 @@ async function itemBuild(opts, isBoot) {
     }
   }
   const situational = [...stat.entries()].map(([id, a]) => [id, avg(a)]).sort((a, b) => b[1] - a[1]).map(([id]) => id).slice(0, 6);
-  return { starters: [], boot, bootList, core, situational, builds, allBuilds };
+  // Alles wat deze champ echt bouwt (min. 1% van de games), voor de live-reactie: vaakst gebouwd eerst.
+  const seen = new Map();
+  let games = 0;
+  for (const n of [3, 4, 5]) for (const r of sets[n]) { games += r.picks; for (const id of new Set(r.items)) if (!isBoot(id) && !SNOWBALL.has(id)) seen.set(id, (seen.get(id) || 0) + r.picks); }
+  const pool = [...seen.entries()].filter(([, n]) => n >= Math.max(50, games * 0.01)).sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  return { pool, starters: [], boot, bootList, core, situational, builds, allBuilds };
 }
 
 // Data tegen één tegenstander. De JSON-endpoint negeert vs=, maar de vs-pagina van de site
