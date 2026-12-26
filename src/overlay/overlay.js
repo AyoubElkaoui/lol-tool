@@ -22,6 +22,11 @@ function render(d) {
     ${g.ward ? "" : `<span class="chip bad">geen control ward</span>`}
   </div>`);
 
+  // Wat je nu koopt: altijd zichtbaar, ook in compact.
+  if (d.next) {
+    parts.push(`<div class="row">${img(d.next.id)}<span>Volgende: <b>${esc(d.next.name)}</b> ${d.next.missing ? `<span class="muted">nog ${d.next.missing} goud</span>` : `<span class="ok">kopen kan!</span>`}${d.next.why ? `<br><span class="muted">${esc(d.next.why)}</span>` : ""}</span></div>`);
+  }
+
   // Meldingen (power spikes, tilt, control ward) staan altijd bovenaan, ook in compact.
   for (const a of d.alerts || []) parts.push(`<div class="alert ${esc(a.cls)}">${esc(a.text)}</div>`);
 
@@ -48,9 +53,6 @@ function render(d) {
     } else if (d.lane) parts.push(`<div class="row muted">Jij vs ${esc(d.lane.name)} (lvl ${d.lane.level}): <span class="${d.lane.diff >= 0 ? "ok" : "bad"}">&nbsp;${signed(d.lane.diff)} items</span></div>`);
     if (d.enemyTeam?.length) {
       parts.push(`<div class="sect">Hun team</div><div class="team">${d.enemyTeam.map((e) => `<span class="mate ${e.dead ? "dead" : ""} ${e.fed ? "fed" : ""} ${e.me ? "mine" : ""}" title="${esc(e.name)}">${champImg(e.img)}<i>${e.dead ? e.secs + "s" : e.level}</i><small>${esc(e.kda)}</small></span>`).join("")}</div>`);
-    }
-    if (d.next) {
-      parts.push(`<div class="row">${img(d.next.id)}<span>Volgende: <b>${esc(d.next.name)}</b> ${d.next.missing ? `<span class="muted">nog ${d.next.missing} goud</span>` : `<span class="ok">kopen kan!</span>`}${d.next.why ? `<br><span class="muted">${esc(d.next.why)}</span>` : ""}</span></div>`);
     }
     if (d.threat) {
       const t = d.threat;
